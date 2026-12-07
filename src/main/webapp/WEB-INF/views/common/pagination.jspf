@@ -1,0 +1,40 @@
+<%@ page contentType="text/html;charset=UTF-8" language="java" %>
+<%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
+<%--
+  分页导航公共片段。
+  使用前提：请求域中存在名为 page 的 PageResult，以及保留查询条件的 queryString。
+  片段只负责渲染，不修改任何模型数据。
+--%>
+<c:if test="${not empty page and page.pages > 0}">
+    <div class="pagination-bar">
+        <span class="page-total">共 ${page.total} 条，第 ${page.pageNum}/${page.pages} 页</span>
+        <div class="page-links">
+            <c:choose>
+                <c:when test="${page.pageNum > 1}">
+                    <a class="page-link" href="?pageNum=${page.pageNum - 1}&${queryString}">上一页</a>
+                </c:when>
+                <c:otherwise>
+                    <span class="page-link disabled">上一页</span>
+                </c:otherwise>
+            </c:choose>
+            <c:forEach begin="1" end="${page.pages}" var="index">
+                <c:choose>
+                    <c:when test="${index == page.pageNum}">
+                        <span class="page-link active">${index}</span>
+                    </c:when>
+                    <c:otherwise>
+                        <a class="page-link" href="?pageNum=${index}&${queryString}">${index}</a>
+                    </c:otherwise>
+                </c:choose>
+            </c:forEach>
+            <c:choose>
+                <c:when test="${page.pageNum < page.pages}">
+                    <a class="page-link" href="?pageNum=${page.pageNum + 1}&${queryString}">下一页</a>
+                </c:when>
+                <c:otherwise>
+                    <span class="page-link disabled">下一页</span>
+                </c:otherwise>
+            </c:choose>
+        </div>
+    </div>
+</c:if>

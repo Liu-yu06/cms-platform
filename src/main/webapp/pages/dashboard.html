@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <title>仪表盘</title>
+    <link rel="stylesheet" href="../static/css/common.css">
+    <style>
+        .dashboard-wrap { padding: 16px; }
+        .stat-grid { margin-bottom: 16px; }
+        .stat-card .stat-value-row { display: flex; align-items: baseline; gap: 8px; }
+        .stat-card .stat-trend { font-size: 12px; color: var(--color-success); }
+        .stat-card .stat-trend.down { color: var(--color-danger); }
+        .mini-list { margin: 0; padding: 0; list-style: none; }
+        .mini-list li {
+            display: flex; justify-content: space-between; align-items: center;
+            padding: 8px 0; border-bottom: 1px dashed var(--color-border); font-size: 13px;
+        }
+        .mini-list li:last-child { border-bottom: none; }
+        .mini-list .mini-title { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; padding-right: 10px; }
+        .empty-tip { text-align: center; color: var(--color-text-sub); padding: 24px 0; font-size: 13px; }
+    </style>
+</head>
+<body>
+<div class="dashboard-wrap">
+    <!-- 统计卡片 -->
+    <div class="stat-grid" id="stat-grid">
+        <div class="stat-card">
+            <div>
+                <div class="stat-label">文章总数</div>
+                <div class="stat-value" id="stat-article-total">-</div>
+                <div class="stat-trend" id="stat-article-trend">--</div>
+            </div>
+            <div class="stat-icon">文</div>
+        </div>
+        <div class="stat-card">
+            <div>
+                <div class="stat-label">已发布文章</div>
+                <div class="stat-value" id="stat-article-published">-</div>
+                <div class="stat-trend" id="stat-publish-trend">--</div>
+            </div>
+            <div class="stat-icon">发</div>
+        </div>
+        <div class="stat-card">
+            <div>
+                <div class="stat-label">客户总数</div>
+                <div class="stat-value" id="stat-customer-total">-</div>
+                <div class="stat-trend" id="stat-customer-trend">--</div>
+            </div>
+            <div class="stat-icon">客</div>
+        </div>
+        <div class="stat-card">
+            <div>
+                <div class="stat-label">今日访问量</div>
+                <div class="stat-value" id="stat-view-total">-</div>
+                <div class="stat-trend" id="stat-view-trend">--</div>
+            </div>
+            <div class="stat-icon">阅</div>
+        </div>
+    </div>
+
+    <!-- 图表区 -->
+    <div class="dashboard-grid">
+        <div class="card">
+            <div class="card-header">
+                <span>文章状态分布</span>
+                <span class="text-muted" style="font-size:12px;font-weight:normal;">按当前文章状态统计</span>
+            </div>
+            <div class="bar-chart" id="article-status-chart">
+                <div class="empty-tip">数据加载中...</div>
+            </div>
+        </div>
+        <div class="card">
+            <div class="card-header">
+                <span>客户等级分布</span>
+                <span class="text-muted" style="font-size:12px;font-weight:normal;">按客户等级统计数量</span>
+            </div>
+            <div class="bar-chart" id="customer-level-chart">
+                <div class="empty-tip">数据加载中...</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="card-header">
+            <span>各分类文章数量</span>
+            <span class="text-muted" style="font-size:12px;font-weight:normal;">按一级分类统计已发布文章数</span>
+        </div>
+        <div class="bar-chart" id="category-article-chart">
+            <div class="empty-tip">数据加载中...</div>
+        </div>
+    </div>
+
+    <div class="dashboard-grid">
+        <div class="card">
+            <div class="card-header">
+                <span>近期发布文章</span>
+                <span class="text-muted" style="font-size:12px;font-weight:normal;">最近 8 条</span>
+            </div>
+            <ul class="mini-list" id="recent-articles">
+                <li class="empty-tip">数据加载中...</li>
+            </ul>
+        </div>
+        <div class="card">
+            <div class="card-header">
+                <span>最近操作日志</span>
+                <span class="text-muted" style="font-size:12px;font-weight:normal;">最近 8 条</span>
+            </div>
+            <ul class="mini-list" id="recent-logs">
+                <li class="empty-tip">数据加载中...</li>
+            </ul>
+        </div>
+    </div>
+</div>
+
+<script src="../static/js/request.js"></script>
+<script src="../static/js/common.js"></script>
+<script src="dashboard.js"></script>
+</body>
+</html>

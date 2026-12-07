@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <title>用户管理</title>
+    <link rel="stylesheet" href="../static/css/common.css">
+    <style>
+        .page-wrap { padding: 16px; }
+        .role-tag { display: inline-block; padding: 2px 8px; margin: 1px; border-radius: 10px; background: var(--color-primary-light); color: var(--color-primary-dark); font-size: 12px; }
+    </style>
+</head>
+<body>
+<div class="page-wrap">
+    <div class="card">
+        <div class="form-inline">
+            <label>账号</label>
+            <input type="text" id="q-username" class="form-control" placeholder="登录账号" maxlength="50">
+            <label>昵称</label>
+            <input type="text" id="q-nickname" class="form-control" placeholder="用户昵称" maxlength="50">
+            <label>手机号</label>
+            <input type="text" id="q-phone" class="form-control" placeholder="手机号" maxlength="20">
+            <label>状态</label>
+            <select id="q-status" class="form-control">
+                <option value="">全部状态</option>
+                <option value="1">启用</option>
+                <option value="0">停用</option>
+            </select>
+            <button class="btn btn-primary" id="btn-search">查询</button>
+            <button class="btn" id="btn-reset">重置</button>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="flex-between" style="margin-bottom:12px;">
+            <div class="flex gap-8">
+                <button class="btn btn-primary" id="btn-add">新 增</button>
+                <button class="btn btn-danger" id="btn-batch-delete">批量删除</button>
+                <button class="btn" id="btn-export">导出CSV</button>
+            </div>
+        </div>
+        <div class="table-wrap">
+            <table class="data-table">
+                <thead>
+                <tr>
+                    <th style="width:36px;"><input type="checkbox" id="check-all"></th>
+                    <th style="width:60px;">ID</th>
+                    <th>账号</th>
+                    <th>昵称</th>
+                    <th>姓名</th>
+                    <th>性别</th>
+                    <th>手机号</th>
+                    <th>邮箱</th>
+                    <th>部门</th>
+                    <th>角色</th>
+                    <th>状态</th>
+                    <th>最后登录</th>
+                    <th style="width:300px;">操作</th>
+                </tr>
+                </thead>
+                <tbody id="user-tbody">
+                <tr><td colspan="13" class="text-center text-muted">加载中...</td></tr>
+                </tbody>
+            </table>
+        </div>
+        <div class="pagination" id="pagination"></div>
+    </div>
+</div>
+
+<!-- 新增/编辑用户弹窗 -->
+<div class="modal-mask" id="user-modal">
+    <div class="modal-box">
+        <div class="modal-header">
+            <span id="user-modal-title">新增用户</span>
+            <span class="close" data-close="user-modal">×</span>
+        </div>
+        <div class="modal-body">
+            <form id="user-form" novalidate>
+                <input type="hidden" id="u-id">
+                <div class="form-row">
+                    <label><span class="text-danger">*</span> 登录账号</label>
+                    <div class="form-control-wrap">
+                        <input type="text" id="u-username" class="form-control" maxlength="50" placeholder="字母/数字/下划线">
+                        <p class="form-tip" id="tip-username"></p>
+                    </div>
+                </div>
+                <div class="form-row" id="row-password">
+                    <label><span class="text-danger">*</span> 初始密码</label>
+                    <div class="form-control-wrap">
+                        <input type="text" id="u-password" class="form-control" maxlength="32" placeholder="新增时设置初始密码">
+                        <p class="form-tip" id="tip-password"></p>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <label>昵称</label>
+                    <div class="form-control-wrap">
+                        <input type="text" id="u-nickname" class="form-control" maxlength="50">
+                    </div>
+                </div>
+                <div class="form-row">
+                    <label>真实姓名</label>
+                    <div class="form-control-wrap">
+                        <input type="text" id="u-realname" class="form-control" maxlength="50">
+                    </div>
+                </div>
+                <div class="form-row">
+                    <label>性别</label>
+                    <div class="form-control-wrap">
+                        <select id="u-gender" class="form-control">
+                            <option value="0">未知</option>
+                            <option value="1">男</option>
+                            <option value="2">女</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <label>手机号</label>
+                    <div class="form-control-wrap">
+                        <input type="text" id="u-phone" class="form-control" maxlength="20">
+                        <p class="form-tip" id="tip-phone"></p>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <label>邮箱</label>
+                    <div class="form-control-wrap">
+                        <input type="text" id="u-email" class="form-control" maxlength="100">
+                        <p class="form-tip" id="tip-email"></p>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <label>部门</label>
+                    <div class="form-control-wrap">
+                        <input type="text" id="u-dept" class="form-control" maxlength="50">
+                    </div>
+                </div>
+                <div class="form-row">
+                    <label>职位</label>
+                    <div class="form-control-wrap">
+                        <input type="text" id="u-position" class="form-control" maxlength="50">
+                    </div>
+                </div>
+                <div class="form-row">
+                    <label>状态</label>
+                    <div class="form-control-wrap">
+                        <select id="u-status" class="form-control">
+                            <option value="1">启用</option>
+                            <option value="0">停用</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-row" style="margin-bottom:0;">
+                    <label>备注</label>
+                    <div class="form-control-wrap">
+                        <textarea id="u-remark" class="form-control" maxlength="200"></textarea>
+                    </div>
+                </div>
+            </form>
+        </div>
+        <div class="modal-footer">
+            <button class="btn" data-close="user-modal">取 消</button>
+            <button class="btn btn-primary" id="btn-save">保 存</button>
+        </div>
+    </div>
+</div>
+
+<!-- 分配角色弹窗 -->
+<div class="modal-mask" id="role-modal">
+    <div class="modal-box" style="width:480px;">
+        <div class="modal-header">
+            <span>分配角色</span>
+            <span class="close" data-close="role-modal">×</span>
+        </div>
+        <div class="modal-body">
+            <p class="text-muted" style="margin-top:0;">正在为用户：<strong id="role-username"></strong></p>
+            <div class="checkbox-group" id="role-options">
+                <span class="text-muted">加载角色中...</span>
+            </div>
+        </div>
+        <div class="modal-footer">
+            <button class="btn" data-close="role-modal">取 消</button>
+            <button class="btn btn-primary" id="btn-save-roles">保存分配</button>
+        </div>
+    </div>
+</div>
+
+<script src="../static/js/request.js"></script>
+<script src="../static/js/common.js"></script>
+<script src="user.js"></script>
+</body>
+</html>

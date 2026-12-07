@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <title>管理后台 - cms-platform</title>
+    <link rel="stylesheet" href="../static/css/common.css">
+</head>
+<body>
+<div class="app-layout">
+    <aside class="sidebar">
+        <div class="brand">cms-platform 控制台</div>
+        <nav class="menu" id="side-menu">
+            <!-- 菜单由 common.js 动态加载 -->
+        </nav>
+    </aside>
+    <div class="app-main">
+        <header class="app-header">
+            <div class="text-muted" id="page-crumb">仪表盘</div>
+            <div class="user-area">
+                <span class="username">加载中...</span>
+                <button class="btn btn-sm" id="logout-btn">退出登录</button>
+            </div>
+        </header>
+        <main class="app-content">
+            <iframe id="content-frame" src="dashboard.html"></iframe>
+        </main>
+    </div>
+</div>
+<script src="../static/js/request.js"></script>
+<script src="../static/js/common.js"></script>
+<script>
+    // 加载动态菜单与当前用户信息
+    CmsCommon.loadSideMenu().catch(function () {
+        window.location.href = 'login.html';
+    });
+
+    document.getElementById('logout-btn').onclick = function () {
+        CmsCommon.logout();
+    };
+
+    // 面包屑随 iframe 切换更新
+    document.getElementById('content-frame').onload = function () {
+        var iframe = document.getElementById('content-frame');
+        document.getElementById('page-crumb').textContent =
+            iframe.contentWindow ? iframe.contentWindow.document.title : '';
+    };
+</script>
+</body>
+</html>

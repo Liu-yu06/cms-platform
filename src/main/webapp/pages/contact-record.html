@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <title>跟进记录</title>
+    <link rel="stylesheet" href="../static/css/common.css">
+    <style>
+        .page-wrap { padding: 16px; }
+    </style>
+</head>
+<body>
+<div class="page-wrap">
+    <div class="card">
+        <div class="form-inline">
+            <label>客户</label>
+            <select id="q-customer" class="form-control" style="min-width:200px;">
+                <option value="">全部客户</option>
+            </select>
+            <label>开始时间</label>
+            <input type="date" id="q-begin" class="form-control">
+            <label>结束时间</label>
+            <input type="date" id="q-end" class="form-control">
+            <button class="btn btn-primary" id="btn-search">查询</button>
+            <button class="btn" id="btn-reset">重置</button>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="flex-between" style="margin-bottom:12px;">
+            <div class="flex gap-8">
+                <button class="btn btn-primary" id="btn-add">新增跟进</button>
+                <button class="btn btn-danger" id="btn-batch-delete">批量删除</button>
+            </div>
+        </div>
+        <div class="table-wrap">
+            <table class="data-table">
+                <thead>
+                <tr>
+                    <th style="width:36px;"><input type="checkbox" id="check-all"></th>
+                    <th style="width:60px;">ID</th>
+                    <th>客户名称</th>
+                    <th>跟进标题</th>
+                    <th>跟进方式</th>
+                    <th>联系人</th>
+                    <th>跟进人</th>
+                    <th>跟进时间</th>
+                    <th>跟进结果</th>
+                    <th>下次联系</th>
+                    <th style="width:120px;">操作</th>
+                </tr>
+                </thead>
+                <tbody id="record-tbody">
+                <tr><td colspan="11" class="text-center text-muted">加载中...</td></tr>
+                </tbody>
+            </table>
+        </div>
+        <div class="pagination" id="pagination"></div>
+    </div>
+</div>
+
+<!-- 新增跟进弹窗 -->
+<div class="modal-mask" id="record-modal">
+    <div class="modal-box modal-lg">
+        <div class="modal-header">
+            <span>新增跟进记录</span>
+            <span class="close" data-close="record-modal">×</span>
+        </div>
+        <div class="modal-body">
+            <form id="record-form" novalidate>
+                <div class="form-row">
+                    <label><span class="text-danger">*</span> 客户</label>
+                    <div class="form-control-wrap">
+                        <select id="f-customer" class="form-control">
+                            <option value="">请选择客户</option>
+                        </select>
+                        <p class="form-tip" id="tip-customer"></p>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <label><span class="text-danger">*</span> 跟进标题</label>
+                    <div class="form-control-wrap">
+                        <input type="text" id="f-title" class="form-control" maxlength="100" placeholder="如：首次电话沟通">
+                        <p class="form-tip" id="tip-title"></p>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <label><span class="text-danger">*</span> 跟进方式</label>
+                    <div class="form-control-wrap">
+                        <select id="f-type" class="form-control">
+                            <option value="1">电话沟通</option>
+                            <option value="2">邮件往来</option>
+                            <option value="3">上门拜访</option>
+                            <option value="4">线上会议</option>
+                            <option value="5">即时通讯</option>
+                            <option value="6">其它方式</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <label><span class="text-danger">*</span> 跟进时间</label>
+                    <div class="form-control-wrap">
+                        <input type="datetime-local" id="f-time" class="form-control">
+                    </div>
+                </div>
+                <div class="form-row">
+                    <label>客户联系人</label>
+                    <div class="form-control-wrap">
+                        <input type="text" id="f-contact-person" class="form-control" maxlength="50">
+                    </div>
+                </div>
+                <div class="form-row">
+                    <label>联系电话</label>
+                    <div class="form-control-wrap">
+                        <input type="text" id="f-contact-phone" class="form-control" maxlength="20">
+                    </div>
+                </div>
+                <div class="form-row">
+                    <label>跟进地点</label>
+                    <div class="form-control-wrap">
+                        <input type="text" id="f-location" class="form-control" maxlength="100">
+                    </div>
+                </div>
+                <div class="form-row">
+                    <label><span class="text-danger">*</span> 跟进内容</label>
+                    <div class="form-control-wrap">
+                        <textarea id="f-content" class="form-control" style="min-height:120px;" maxlength="1000"></textarea>
+                        <p class="form-tip" id="tip-content"></p>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <label>下次计划</label>
+                    <div class="form-control-wrap">
+                        <textarea id="f-next-plan" class="form-control" maxlength="500"></textarea>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <label>跟进结果</label>
+                    <div class="form-control-wrap">
+                        <select id="f-result" class="form-control">
+                            <option value="0">待跟进</option>
+                            <option value="1">成功</option>
+                            <option value="2">失败</option>
+                            <option value="3">暂缓</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-row" style="margin-bottom:0;">
+                    <label>下次联系时间</label>
+                    <div class="form-control-wrap">
+                        <input type="datetime-local" id="f-next-time" class="form-control">
+                    </div>
+                </div>
+            </form>
+        </div>
+        <div class="modal-footer">
+            <button class="btn" data-close="record-modal">取 消</button>
+            <button class="btn btn-primary" id="btn-save">保 存</button>
+        </div>
+    </div>
+</div>
+
+<script src="../static/js/request.js"></script>
+<script src="../static/js/common.js"></script>
+<script src="contact-record.js"></script>
+</body>
+</html>

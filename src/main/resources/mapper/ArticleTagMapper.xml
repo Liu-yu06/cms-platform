@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.cms.mapper.ArticleTagMapper">
+
+    <!-- 查询文章绑定的标签 -->
+    <select id="selectTagsByArticleId" resultType="com.cms.vo.TagVO">
+        SELECT t.id AS id, t.tag_name AS tagName, t.tag_color AS tagColor,
+               t.article_count AS articleCount, t.remark AS remark,
+               DATE_FORMAT(t.create_time, '%Y-%m-%d %H:%i:%s') AS createTime
+        FROM cms_article_tag at
+        INNER JOIN cms_tag t ON t.id = at.tag_id AND t.deleted = 0
+        WHERE at.article_id = #{articleId} AND at.deleted = 0
+        ORDER BY t.id ASC
+    </select>
+
+    <!-- 查询文章绑定的标签 ID -->
+    <select id="selectTagIdsByArticleId" resultType="java.lang.Long">
+        SELECT tag_id
+        FROM cms_article_tag
+        WHERE article_id = #{articleId} AND deleted = 0
+        ORDER BY tag_id ASC
+    </select>
+
+    <!-- 删除文章的全部标签关联（逻辑删除由 MP fill 处理，这里直接物理删中间记录更干净） -->
+    <delete id="deleteByArticleId">
+        DELETE FROM cms_article_tag
+        WHERE article_id = #{articleId}
+    </delete>
+
+    <!-- 统计标签被文章引用次数 -->
+    <select id="countArticleRefByTagId" resultType="java.lang.Long">
+        SELECT COUNT(1)
+        FROM cms_article_tag
+        WHERE tag_id = #{tagId} AND deleted = 0
+    </select>
+
+</mapper>

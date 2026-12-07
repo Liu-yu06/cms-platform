@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.cms.mapper.SysRoleMapper">
+
+    <!-- 角色实体完整结果映射 -->
+    <resultMap id="SysRoleResultMap" type="com.cms.entity.SysRole">
+        <id     column="id"          property="id"/>
+        <result column="role_name"    property="roleName"/>
+        <result column="role_code"    property="roleCode"/>
+        <result column="role_sort"    property="roleSort"/>
+        <result column="data_scope"   property="dataScope"/>
+        <result column="remark"       property="remark"/>
+        <result column="status"       property="status"/>
+        <result column="create_time"  property="createTime"/>
+        <result column="update_time"  property="updateTime"/>
+        <result column="create_by"    property="createBy"/>
+        <result column="update_by"    property="updateBy"/>
+        <result column="deleted"      property="deleted"/>
+    </resultMap>
+
+    <sql id="roleColumns">
+        r.id, r.role_name, r.role_code, r.role_sort, r.data_scope, r.remark,
+        r.status, r.create_time, r.update_time, r.create_by, r.update_by, r.deleted
+    </sql>
+
+    <!-- 按用户 ID 经用户-角色关联查询其拥有的启用角色 -->
+    <select id="selectRolesByUserId" resultMap="SysRoleResultMap">
+        SELECT
+        <include refid="roleColumns"/>
+        FROM sys_role r
+        INNER JOIN sys_user_role ur
+                ON ur.role_id = r.id
+               AND ur.deleted = 0
+        WHERE ur.user_id = #{userId}
+          AND r.deleted = 0
+          AND r.status = 1
+        ORDER BY r.role_sort ASC
+    </select>
+
+    <!-- 按角色 ID 查询其直接关联的权限 ID -->
+    <select id="selectPermissionIdsByRoleId" resultType="java.lang.Long">
+        SELECT rp.permission_id
+        FROM sys_role_permission rp
+        WHERE rp.role_id = #{roleId}
+          AND rp.deleted = 0
+    </select>
+
+</mapper>

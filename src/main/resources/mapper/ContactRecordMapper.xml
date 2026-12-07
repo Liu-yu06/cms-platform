@@ -1,0 +1,157 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.cms.mapper.ContactRecordMapper">
+
+    <!-- 跟进记录列表结果映射：客户名称来自 cms_customer，跟进人姓名来自 sys_user -->
+    <resultMap id="ContactRecordVoMap" type="com.cms.vo.ContactRecordVO">
+        <id column="id" property="id"/>
+        <result column="customer_id" property="customerId"/>
+        <result column="customer_name" property="customerName"/>
+        <result column="customer_code" property="customerCode"/>
+        <result column="contact_type" property="contactType"/>
+        <result column="contact_time" property="contactTime"/>
+        <result column="contact_user_id" property="contactUserId"/>
+        <result column="contact_user_name" property="contactUserName"/>
+        <result column="contact_person" property="contactPerson"/>
+        <result column="contact_phone" property="contactPhone"/>
+        <result column="title" property="title"/>
+        <result column="content" property="content"/>
+        <result column="next_plan" property="nextPlan"/>
+        <result column="next_contact_time" property="nextContactTime"/>
+        <result column="location" property="location"/>
+        <result column="result_status" property="resultStatus"/>
+    </resultMap>
+
+    <!-- 公共查询列 -->
+    <sql id="RecordBaseColumns">
+        r.id,
+        r.customer_id,
+        c.customer_name,
+        c.customer_code,
+        r.contact_type,
+        r.contact_time,
+        r.contact_user_id,
+        u.real_name AS contact_user_name,
+        r.contact_person,
+        r.contact_phone,
+        r.title,
+        r.content,
+        r.next_plan,
+        r.next_contact_time,
+        r.location,
+        r.result_status
+    </sql>
+
+    <!-- 条件分页：INNER JOIN 客户保证数据完整性，跟进人 LEFT JOIN -->
+    <select id="selectRecordPage" resultMap="ContactRecordVoMap">
+        SELECT
+        <include refid="RecordBaseColumns"/>
+        FROM cms_contact_record r
+        INNER JOIN cms_customer c ON c.id = r.customer_id AND c.deleted = 0
+        LEFT JOIN sys_user u ON u.id = r.contact_user_id AND u.deleted = 0
+        WHERE r.deleted = 0
+        <if test="query.customerId != null">
+            AND r.customer_id = #{query.customerId}
+        </if>
+        <if test="query.contactType != null">
+            AND r.contact_type = #{query.contactType}
+        </if>
+        <if test="query.contactUserId != null">
+            AND r.contact_user_id = #{query.contactUserId}
+        </if>
+        <if test="query.resultStatus != null">
+            AND r.result_status = #{query.resultStatus}
+        </if>
+        <if test="query.contactTimeStart != null">
+            AND r.contact_time &gt;= #{query.contactTimeStart}
+        </if>
+        <if test="query.contactTimeEnd != null">
+            AND r.contact_time &lt;= #{query.contactTimeEnd}
+        </if>
+        <if test="query.keyword != null and query.keyword != ''">
+            AND (r.title LIKE CONCAT('%', #{query.keyword}, '%')
+                 OR r.content LIKE CONCAT('%', #{query.keyword}, '%'))
+        </if>
+        ORDER BY r.contact_time DESC, r.id DESC
+    </select>
+
+    <!-- 按客户聚合查询跟进记录 -->
+    <select id="selectByCustomerId" resultMap="ContactRecordVoMap">
+        SELECT
+        <include refid="RecordBaseColumns"/>
+        FROM cms_contact_record r
+        INNER JOIN cms_customer c ON c.id = r.customer_id AND c.deleted = 0
+        LEFT JOIN sys_user u ON u.id = r.contact_user_id AND u.deleted = 0
+        WHERE r.deleted = 0
+          AND r.customer_id = #{customerId}
+        ORDER BY r.contact_time DESC, r.id DESC
+    </select>
+
+    <!-- 客户跟进记录计数 -->
+    <select id="countByCustomerId" resultType="java.lang.Long">
+        SELECT COUNT(1)
+        FROM cms_contact_record
+        WHERE deleted = 0
+          AND customer_id = #{customerId}
+    </select>
+
+    <!--
+      跟进记录详情结果映射：统一字段下划线到驼峰映射。
+    -->
+    <resultMap id="ContactRecordDetailMap" type="com.cms.vo.ContactRecordDetailVO">
+        <id column="id" property="id"/>
+        <result column="customer_id" property="customerId"/>
+        <result column="customer_name" property="customerName"/>
+        <result column="contact_type" property="contactType"/>
+        <result column="contact_type_name" property="contactTypeName"/>
+        <result column="contact_time" property="contactTime"/>
+        <result column="contact_user_id" property="contactUserId"/>
+        <result column="contact_user_name" property="contactUserName"/>
+        <result column="contact_person" property="contactPerson"/>
+        <result column="contact_phone" property="contactPhone"/>
+        <result column="title" property="title"/>
+        <result column="content" property="content"/>
+        <result column="next_plan" property="nextPlan"/>
+        <result column="next_contact_time" property="nextContactTime"/>
+        <result column="location" property="location"/>
+        <result column="result_status" property="resultStatus"/>
+        <result column="create_time" property="createTime"/>
+    </resultMap>
+
+    <!--
+      按 ID 查询跟进记录详情（JOIN cms_customer 带出客户名称）。
+    -->
+    <select id="selectDetailById" resultMap="ContactRecordDetailMap">
+        SELECT
+            r.id,
+            r.customer_id,
+            c.customer_name,
+            r.contact_type,
+            CASE r.contact_type
+                WHEN 1 THEN '电话沟通'
+                WHEN 2 THEN '邮件往来'
+                WHEN 3 THEN '上门拜访'
+                WHEN 4 THEN '线上会议'
+                WHEN 5 THEN '即时通讯'
+                WHEN 6 THEN '其它方式'
+                ELSE '未知'
+            END AS contact_type_name,
+            r.contact_time,
+            r.contact_user_id,
+            r.contact_person,
+            r.contact_phone,
+            r.title,
+            r.content,
+            r.next_plan,
+            r.next_contact_time,
+            r.location,
+            r.result_status,
+            r.create_time
+        FROM cms_contact_record r
+        LEFT JOIN cms_customer c ON c.id = r.customer_id AND c.deleted = 0
+        WHERE r.deleted = 0
+          AND r.id = #{id}
+    </select>
+
+</mapper>

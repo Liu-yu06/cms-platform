@@ -1,0 +1,29 @@
+# ============================================================
+# Druid 数据源配置模板
+# 使用方法：复制为 jdbc.properties 后，按本机 MySQL 实际情况修改。
+# jdbc.properties 含有数据库口令，已在 .gitignore 中忽略，不提交到仓库。
+# ============================================================
+# 数据库驱动
+jdbc.driver=com.mysql.cj.jdbc.Driver
+# 连接地址：数据库名默认 cms_platform，字符集 utf8，时区东八区
+jdbc.url=jdbc:mysql://localhost:3306/cms_platform?useUnicode=true&characterEncoding=utf8&useSSL=false&serverTimezone=Asia/Shanghai&allowPublicKeyRetrieval=true&rewriteBatchedStatements=true
+# 数据库账号与口令：请替换为本机实际值
+jdbc.username=root
+jdbc.password=请填写本机MySQL密码
+
+# ========== 连接池初始化与容量参数 ==========
+jdbc.initialSize=5
+jdbc.minIdle=5
+jdbc.maxActive=20
+jdbc.maxWait=60000
+jdbc.timeBetweenEvictionRunsMillis=60000
+jdbc.minEvictableIdleTimeMillis=300000
+jdbc.validationQuery=SELECT 1
+jdbc.testWhileIdle=true
+jdbc.testOnBorrow=false
+jdbc.testOnReturn=false
+
+# ========== Druid 监控与 SQL 防火墙过滤 ==========
+jdbc.filters=stat,wall,log4j
+jdbc.connectionProperties=druid.stat.mergeSql=true;druid.stat.slowSqlMillis=1000
+jdbc.keepAlive=true

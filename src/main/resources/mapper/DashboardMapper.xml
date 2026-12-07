@@ -1,0 +1,213 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.cms.mapper.DashboardMapper">
+
+    <!--
+      仪表盘聚合 SQL 集合。
+      跨域只读聚合 sys_user / cms_article / cms_category / cms_customer / sys_operation_log，
+      不创建这些表的实体与完整 Mapper，仅在此声明聚合查询。
+      所有统计值均由 SQL 真实计算，Java 层不伪造数字。
+    -->
+
+    <!-- 注册用户数 -->
+    <select id="countUsers" resultType="java.lang.Long">
+        SELECT COUNT(1) FROM sys_user WHERE deleted = 0
+    </select>
+
+    <!-- 文章总数 -->
+    <select id="countArticles" resultType="java.lang.Long">
+        SELECT COUNT(1) FROM cms_article WHERE deleted = 0
+    </select>
+
+    <!-- 已发布文章数 -->
+    <select id="countPublishedArticles" resultType="java.lang.Long">
+        SELECT COUNT(1) FROM cms_article WHERE deleted = 0 AND status = 2
+    </select>
+
+    <!-- 分类总数 -->
+    <select id="countCategories" resultType="java.lang.Long">
+        SELECT COUNT(1) FROM cms_category WHERE deleted = 0
+    </select>
+
+    <!-- 客户总数 -->
+    <select id="countCustomers" resultType="java.lang.Long">
+        SELECT COUNT(1) FROM cms_customer WHERE deleted = 0
+    </select>
+
+    <!-- 成交客户数 -->
+    <select id="countDealCustomers" resultType="java.lang.Long">
+        SELECT COUNT(1) FROM cms_customer WHERE deleted = 0 AND status = 3
+    </select>
+
+    <!-- 今日新增客户数：按日期截断到天比较 -->
+    <select id="countTodayNewCustomers" resultType="java.lang.Long">
+        SELECT COUNT(1)
+        FROM cms_customer
+        WHERE deleted = 0
+          AND DATE(create_time) = CURDATE()
+    </select>
+
+    <!-- 今日操作日志条数 -->
+    <select id="countTodayOperations" resultType="java.lang.Long">
+        SELECT COUNT(1)
+        FROM sys_operation_log
+        WHERE deleted = 0
+          AND DATE(create_time) = CURDATE()
+    </select>
+
+    <!-- 累计成交金额 -->
+    <select id="sumDealAmount" resultType="java.math.BigDecimal">
+        SELECT COALESCE(SUM(deal_amount), 0) FROM cms_customer WHERE deleted = 0
+    </select>
+
+    <!-- 待跟进客户数：未流失且已排下次联系时间 -->
+    <select id="countPendingFollowUp" resultType="java.lang.Long">
+        SELECT COUNT(1)
+        FROM cms_customer
+        WHERE deleted = 0
+          AND next_contact_time IS NOT NULL
+          AND status &lt;&gt; 4
+    </select>
+
+    <!-- 文章状态分布 -->
+    <select id="countArticleGroupByStatus" resultType="com.cms.vo.ArticleStatusStatVO">
+        SELECT
+            status,
+            CASE status
+                WHEN 0 THEN '草稿'
+                WHEN 1 THEN '待审核'
+                WHEN 2 THEN '已发布'
+                WHEN 3 THEN '审核驳回'
+                WHEN 4 THEN '已下架'
+                ELSE '未知'
+            END AS statusLabel,
+            COUNT(1) AS count
+        FROM cms_article
+        WHERE deleted = 0
+        GROUP BY status
+        ORDER BY status ASC
+    </select>
+
+    <!-- 按分类统计文章数 -->
+    <select id="countArticleGroupByCategory" resultType="com.cms.vo.CategoryArticleStatVO">
+        SELECT
+            c.id AS categoryId,
+            c.category_name AS categoryName,
+            COUNT(a.id) AS articleCount
+        FROM cms_category c
+        LEFT JOIN cms_article a ON a.category_id = c.id AND a.deleted = 0
+        WHERE c.deleted = 0
+        GROUP BY c.id, c.category_name
+        ORDER BY articleCount DESC, c.id ASC
+    </select>
+
+    <!-- 按客户等级统计 -->
+    <select id="countCustomerGroupByLevel" resultType="com.cms.vo.CustomerLevelStatVO">
+        SELECT
+            level AS code,
+            CASE level
+                WHEN 1 THEN '普通客户'
+                WHEN 2 THEN '银卡客户'
+                WHEN 3 THEN '金卡客户'
+                WHEN 4 THEN '铂金客户'
+                WHEN 5 THEN '钻石客户'
+                ELSE '未知'
+            END AS name,
+            COUNT(1) AS count
+        FROM cms_customer
+        WHERE deleted = 0
+        GROUP BY level
+        ORDER BY level ASC
+    </select>
+
+    <!-- 客户新增趋势：按天分组 -->
+    <select id="selectCustomerTrend" resultType="com.cms.vo.TrendStatVO">
+        SELECT
+            DATE(create_time) AS `date`,
+            COUNT(1) AS customerCount
+        FROM cms_customer
+        WHERE deleted = 0
+          AND create_time &gt;= #{startTime}
+        GROUP BY DATE(create_time)
+    </select>
+
+    <!-- 文章发布趋势：按发布时间按天分组 -->
+    <select id="selectArticleTrend" resultType="com.cms.vo.TrendStatVO">
+        SELECT
+            DATE(publish_time) AS `date`,
+            COUNT(1) AS articleCount
+        FROM cms_article
+        WHERE deleted = 0
+          AND publish_time IS NOT NULL
+          AND publish_time &gt;= #{startTime}
+        GROUP BY DATE(publish_time)
+    </select>
+
+    <!-- 操作日志趋势：按天分组 -->
+    <select id="selectOperationTrend" resultType="com.cms.vo.TrendStatVO">
+        SELECT
+            DATE(create_time) AS `date`,
+            COUNT(1) AS operationCount
+        FROM sys_operation_log
+        WHERE deleted = 0
+          AND create_time &gt;= #{startTime}
+        GROUP BY DATE(create_time)
+    </select>
+
+    <!-- 最新文章列表 -->
+    <select id="selectRecentArticles" resultType="com.cms.vo.DashboardRecentArticleVO">
+        SELECT
+            a.id,
+            a.title,
+            a.author_name AS authorName,
+            a.status,
+            CASE a.status
+                WHEN 0 THEN '草稿'
+                WHEN 1 THEN '待审核'
+                WHEN 2 THEN '已发布'
+                WHEN 3 THEN '审核驳回'
+                WHEN 4 THEN '已下架'
+                ELSE '未知'
+            END AS statusName,
+            c.category_name AS categoryName,
+            a.publish_time AS publishTime,
+            a.create_time AS createTime
+        FROM cms_article a
+        LEFT JOIN cms_category c ON c.id = a.category_id AND c.deleted = 0
+        WHERE a.deleted = 0
+        ORDER BY a.create_time DESC, a.id DESC
+        LIMIT #{limit}
+    </select>
+
+    <!-- 最新操作日志列表 -->
+    <select id="selectRecentLogs" resultType="com.cms.vo.DashboardRecentLogVO">
+        SELECT
+            id,
+            title,
+            CASE business_type
+                WHEN 0 THEN '其它'
+                WHEN 1 THEN '新增'
+                WHEN 2 THEN '修改'
+                WHEN 3 THEN '删除'
+                WHEN 4 THEN '查询'
+                WHEN 5 THEN '导出'
+                WHEN 6 THEN '审核'
+                WHEN 7 THEN '登录'
+                WHEN 8 THEN '退出'
+                WHEN 9 THEN '授权'
+                ELSE '其它'
+            END AS businessTypeName,
+            oper_user_name AS operUserName,
+            request_method AS requestMethod,
+            request_url AS requestUrl,
+            status,
+            cost_time AS costTime,
+            create_time AS createTime
+        FROM sys_operation_log
+        WHERE deleted = 0
+        ORDER BY create_time DESC, id DESC
+        LIMIT #{limit}
+    </select>
+
+</mapper>

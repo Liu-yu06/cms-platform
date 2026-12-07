@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <title>分类管理</title>
+    <link rel="stylesheet" href="../static/css/common.css">
+    <style>
+        .page-wrap { padding: 16px; }
+        .tree-indent { display: inline-block; }
+        .tree-toggle { cursor: pointer; color: var(--color-primary); margin-right: 4px; user-select: none; }
+        .row-hidden { display: none; }
+    </style>
+</head>
+<body>
+<div class="page-wrap">
+    <div class="card">
+        <div class="card-header">
+            <span>分类树（点击缩进箭头可展开/折叠）</span>
+            <div class="actions">
+                <button class="btn btn-primary" id="btn-add">新增根分类</button>
+                <button class="btn" id="btn-expand">展开全部</button>
+                <button class="btn" id="btn-collapse">折叠全部</button>
+            </div>
+        </div>
+        <div class="table-wrap">
+            <table class="data-table">
+                <thead>
+                <tr>
+                    <th style="width:60px;">ID</th>
+                    <th>分类名称</th>
+                    <th>分类编码</th>
+                    <th>图标</th>
+                    <th>排序号</th>
+                    <th>文章数</th>
+                    <th>状态</th>
+                    <th>备注</th>
+                    <th style="width:260px;">操作</th>
+                </tr>
+                </thead>
+                <tbody id="category-tbody">
+                <tr><td colspan="9" class="text-center text-muted">加载中...</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<!-- 新增/编辑弹窗 -->
+<div class="modal-mask" id="category-modal">
+    <div class="modal-box">
+        <div class="modal-header">
+            <span id="category-modal-title">新增分类</span>
+            <span class="close" data-close="category-modal">×</span>
+        </div>
+        <div class="modal-body">
+            <form id="category-form" novalidate>
+                <input type="hidden" id="c-id">
+                <div class="form-row">
+                    <label>上级分类</label>
+                    <div class="form-control-wrap">
+                        <select id="c-parent" class="form-control">
+                            <option value="0">作为根分类</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <label><span class="text-danger">*</span> 分类名称</label>
+                    <div class="form-control-wrap">
+                        <input type="text" id="c-name" class="form-control" maxlength="50" placeholder="请输入分类名称">
+                        <p class="form-tip" id="tip-name"></p>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <label>分类编码</label>
+                    <div class="form-control-wrap">
+                        <input type="text" id="c-code" class="form-control" maxlength="50" placeholder="选填，如 news/tech">
+                    </div>
+                </div>
+                <div class="form-row">
+                    <label>图标</label>
+                    <div class="form-control-wrap">
+                        <input type="text" id="c-icon" class="form-control" maxlength="100" placeholder="选填，图标类名或图标地址">
+                    </div>
+                </div>
+                <div class="form-row">
+                    <label>排序号</label>
+                    <div class="form-control-wrap">
+                        <input type="number" id="c-sort" class="form-control" value="0" min="0" max="9999">
+                    </div>
+                </div>
+                <div class="form-row">
+                    <label>状态</label>
+                    <div class="form-control-wrap">
+                        <select id="c-status" class="form-control">
+                            <option value="1">启用</option>
+                            <option value="0">停用</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <label>描述</label>
+                    <div class="form-control-wrap">
+                        <textarea id="c-desc" class="form-control" maxlength="200" placeholder="选填"></textarea>
+                    </div>
+                </div>
+            </form>
+        </div>
+        <div class="modal-footer">
+            <button class="btn" data-close="category-modal">取 消</button>
+            <button class="btn btn-primary" id="btn-save">保 存</button>
+        </div>
+    </div>
+</div>
+
+<script src="../static/js/request.js"></script>
+<script src="../static/js/common.js"></script>
+<script src="category.js"></script>
+</body>
+</html>

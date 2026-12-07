@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <title>评论管理</title>
+    <link rel="stylesheet" href="../static/css/common.css">
+    <style>
+        .page-wrap { padding: 16px; }
+        .comment-content { max-width: 380px; white-space: normal; }
+    </style>
+</head>
+<body>
+<div class="page-wrap">
+    <div class="card">
+        <div class="form-inline">
+            <label>评论人</label>
+            <input type="text" id="q-nickname" class="form-control" placeholder="昵称/用户名" maxlength="50">
+            <label>文章标题</label>
+            <input type="text" id="q-article" class="form-control" placeholder="文章标题关键字" maxlength="200">
+            <label>状态</label>
+            <select id="q-status" class="form-control">
+                <option value="">全部状态</option>
+                <option value="0">待审核</option>
+                <option value="1">已通过</option>
+                <option value="2">已驳回</option>
+            </select>
+            <button class="btn btn-primary" id="btn-search">查询</button>
+            <button class="btn" id="btn-reset">重置</button>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="flex-between" style="margin-bottom:12px;">
+            <div class="flex gap-8">
+                <button class="btn btn-success" id="btn-batch-pass">批量通过</button>
+                <button class="btn btn-danger" id="btn-batch-delete">批量删除</button>
+            </div>
+            <span class="text-muted" style="font-size:12px;">勾选后可批量操作</span>
+        </div>
+        <div class="table-wrap">
+            <table class="data-table">
+                <thead>
+                <tr>
+                    <th style="width:36px;"><input type="checkbox" id="check-all"></th>
+                    <th style="width:60px;">ID</th>
+                    <th>评论人</th>
+                    <th>评论内容</th>
+                    <th>所属文章</th>
+                    <th>点赞数</th>
+                    <th>状态</th>
+                    <th>评论时间</th>
+                    <th style="width:220px;">操作</th>
+                </tr>
+                </thead>
+                <tbody id="comment-tbody">
+                <tr><td colspan="9" class="text-center text-muted">加载中...</td></tr>
+                </tbody>
+            </table>
+        </div>
+        <div class="pagination" id="pagination"></div>
+    </div>
+</div>
+
+<!-- 评论详情/审核弹窗 -->
+<div class="modal-mask" id="comment-modal">
+    <div class="modal-box">
+        <div class="modal-header">
+            <span>评论详情</span>
+            <span class="close" data-close="comment-modal">×</span>
+        </div>
+        <div class="modal-body">
+            <table class="data-table" style="margin-bottom:16px;">
+                <tbody>
+                <tr><th style="width:100px;">评论人</th><td id="d-nickname">-</td></tr>
+                <tr><th>所属文章</th><td id="d-article">-</td></tr>
+                <tr><th>评论时间</th><td id="d-time">-</td></tr>
+                <tr><th>评论内容</th><td id="d-content" style="white-space:normal;">-</td></tr>
+                </tbody>
+            </table>
+            <div class="form-row" style="margin-bottom:0;">
+                <label>审核意见</label>
+                <div class="form-control-wrap">
+                    <textarea id="d-reason" class="form-control" maxlength="200" placeholder="驳回时填写原因"></textarea>
+                </div>
+            </div>
+        </div>
+        <div class="modal-footer">
+            <button class="btn" data-close="comment-modal">关 闭</button>
+            <button class="btn btn-danger" id="btn-reject">驳 回</button>
+            <button class="btn btn-success" id="btn-pass">通过</button>
+        </div>
+    </div>
+</div>
+
+<script src="../static/js/request.js"></script>
+<script src="../static/js/common.js"></script>
+<script src="comment.js"></script>
+</body>
+</html>

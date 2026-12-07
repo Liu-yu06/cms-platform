@@ -1,0 +1,77 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.cms.mapper.AttachmentMapper">
+
+    <!-- 附件分页结果映射 -->
+    <resultMap id="AttachmentResultMap" type="com.cms.vo.AttachmentVO">
+        <id column="id" property="id"/>
+        <result column="article_id" property="articleId"/>
+        <result column="file_name" property="fileName"/>
+        <result column="file_url" property="fileUrl"/>
+        <result column="file_size" property="fileSize"/>
+        <result column="file_type" property="fileType"/>
+        <result column="file_ext" property="fileExt"/>
+        <result column="mime_type" property="mimeType"/>
+        <result column="download_count" property="downloadCount"/>
+        <result column="upload_user_id" property="uploadUserId"/>
+        <result column="upload_user_name" property="uploadUserName"/>
+        <result column="article_title" property="articleTitle"/>
+        <result column="create_time" property="createTime"/>
+    </resultMap>
+
+    <!-- 公共查询列：关联上传人真实姓名与所属文章标题 -->
+    <sql id="attachmentColumns">
+        a.id, a.article_id, a.file_name, a.file_url, a.file_size,
+        a.file_type, a.file_ext, a.mime_type, a.download_count,
+        a.upload_user_id, a.create_time,
+        u.real_name AS upload_user_name,
+        ar.title AS article_title
+    </sql>
+
+    <!-- 附件分页条件查询 -->
+    <select id="selectAttachmentPage" resultMap="AttachmentResultMap">
+        SELECT
+        <include refid="attachmentColumns"/>
+        FROM cms_attachment a
+        LEFT JOIN sys_user u ON u.id = a.upload_user_id
+        LEFT JOIN cms_article ar ON ar.id = a.article_id
+        WHERE a.deleted = 0
+        <if test="query.articleId != null">
+            AND a.article_id = #{query.articleId}
+        </if>
+        <if test="query.fileName != null and query.fileName != ''">
+            AND a.file_name LIKE CONCAT('%', #{query.fileName}, '%')
+        </if>
+        <if test="query.fileType != null">
+            AND a.file_type = #{query.fileType}
+        </if>
+        <if test="query.uploadUserId != null">
+            AND a.upload_user_id = #{query.uploadUserId}
+        </if>
+        <if test="orderBySql != null and orderBySql != ''">
+            ORDER BY ${orderBySql}
+        </if>
+        <if test="orderBySql == null or orderBySql == ''">
+            ORDER BY a.create_time DESC
+        </if>
+    </select>
+
+    <!-- 按主键查询附件详情（含上传人与所属文章名称） -->
+    <select id="selectAttachmentDetail" resultMap="AttachmentResultMap">
+        SELECT
+        <include refid="attachmentColumns"/>
+        FROM cms_attachment a
+        LEFT JOIN sys_user u ON u.id = a.upload_user_id
+        LEFT JOIN cms_article ar ON ar.id = a.article_id
+        WHERE a.id = #{id} AND a.deleted = 0
+    </select>
+
+    <!-- 下载次数原子自增 -->
+    <update id="incrementDownloadCount">
+        UPDATE cms_attachment
+        SET download_count = download_count + 1
+        WHERE id = #{id} AND deleted = 0
+    </update>
+
+</mapper>

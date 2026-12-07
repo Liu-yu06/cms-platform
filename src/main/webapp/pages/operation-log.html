@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <title>操作日志</title>
+    <link rel="stylesheet" href="../static/css/common.css">
+    <style>
+        .page-wrap { padding: 16px; }
+        .log-param { max-width: 280px; white-space: normal; font-family: monospace; font-size: 12px; color: var(--color-text-sub); }
+    </style>
+</head>
+<body>
+<div class="page-wrap">
+    <div class="card">
+        <div class="form-inline">
+            <label>操作人</label>
+            <input type="text" id="q-user" class="form-control" placeholder="操作人账号" maxlength="50">
+            <label>模块标题</label>
+            <input type="text" id="q-title" class="form-control" placeholder="如：用户管理" maxlength="100">
+            <label>业务类型</label>
+            <select id="q-type" class="form-control">
+                <option value="">全部类型</option>
+                <option value="0">其它</option>
+                <option value="1">新增</option>
+                <option value="2">修改</option>
+                <option value="3">删除</option>
+                <option value="4">查询</option>
+                <option value="5">导出</option>
+                <option value="6">审核</option>
+                <option value="7">登录</option>
+                <option value="8">退出</option>
+                <option value="9">授权</option>
+            </select>
+            <label>开始时间</label>
+            <input type="date" id="q-begin" class="form-control">
+            <label>结束时间</label>
+            <input type="date" id="q-end" class="form-control">
+            <button class="btn btn-primary" id="btn-search">查询</button>
+            <button class="btn" id="btn-reset">重置</button>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="flex-between" style="margin-bottom:12px;">
+            <div class="flex gap-8">
+                <button class="btn btn-danger" id="btn-batch-delete">批量删除</button>
+                <button class="btn btn-danger" id="btn-clean">清空日志</button>
+            </div>
+            <span class="text-muted" style="font-size:12px;">日志只读，不可编辑</span>
+        </div>
+        <div class="table-wrap">
+            <table class="data-table">
+                <thead>
+                <tr>
+                    <th style="width:36px;"><input type="checkbox" id="check-all"></th>
+                    <th style="width:60px;">ID</th>
+                    <th>模块标题</th>
+                    <th>业务类型</th>
+                    <th>请求方式</th>
+                    <th>请求URL</th>
+                    <th>操作人</th>
+                    <th>IP地址</th>
+                    <th>耗时(ms)</th>
+                    <th>操作时间</th>
+                    <th style="width:100px;">操作</th>
+                </tr>
+                </thead>
+                <tbody id="log-tbody">
+                <tr><td colspan="11" class="text-center text-muted">加载中...</td></tr>
+                </tbody>
+            </table>
+        </div>
+        <div class="pagination" id="pagination"></div>
+    </div>
+</div>
+
+<!-- 日志详情弹窗 -->
+<div class="modal-mask" id="log-modal">
+    <div class="modal-box modal-lg">
+        <div class="modal-header">
+            <span>日志详情</span>
+            <span class="close" data-close="log-modal">×</span>
+        </div>
+        <div class="modal-body">
+            <table class="data-table">
+                <tbody>
+                <tr><th style="width:120px;">模块标题</th><td id="d-title">-</td></tr>
+                <tr><th>业务类型</th><td id="d-type">-</td></tr>
+                <tr><th>方法</th><td id="d-method" class="log-param">-</td></tr>
+                <tr><th>请求URL</th><td id="d-url" class="log-param">-</td></tr>
+                <tr><th>请求参数</th><td id="d-param" class="log-param" style="white-space:normal;max-height:200px;overflow:auto;">-</td></tr>
+                <tr><th>返回结果</th><td id="d-result" class="log-param" style="white-space:normal;max-height:200px;overflow:auto;">-</td></tr>
+                <tr><th>错误信息</th><td id="d-error" class="log-param" style="color:var(--color-danger);">-</td></tr>
+                <tr><th>操作人</th><td id="d-user">-</td></tr>
+                <tr><th>IP</th><td id="d-ip">-</td></tr>
+                <tr><th>耗时</th><td id="d-cost">-</td></tr>
+                <tr><th>操作时间</th><td id="d-time">-</td></tr>
+                </tbody>
+            </table>
+        </div>
+        <div class="modal-footer">
+            <button class="btn" data-close="log-modal">关 闭</button>
+        </div>
+    </div>
+</div>
+
+<script src="../static/js/request.js"></script>
+<script src="../static/js/common.js"></script>
+<script src="operation-log.js"></script>
+</body>
+</html>

@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <title>权限管理</title>
+    <link rel="stylesheet" href="../static/css/common.css">
+    <style>
+        .page-wrap { padding: 16px; }
+        .tree-toggle { cursor: pointer; color: var(--color-primary); margin-right: 4px; user-select: none; }
+    </style>
+</head>
+<body>
+<div class="page-wrap">
+    <div class="card">
+        <div class="card-header">
+            <span>权限树（目录 / 菜单 / 按钮）</span>
+            <div class="actions">
+                <button class="btn btn-primary" id="btn-add">新增根权限</button>
+                <button class="btn" id="btn-expand">展开全部</button>
+                <button class="btn" id="btn-collapse">折叠全部</button>
+            </div>
+        </div>
+        <div class="table-wrap">
+            <table class="data-table">
+                <thead>
+                <tr>
+                    <th style="width:60px;">ID</th>
+                    <th>权限名称</th>
+                    <th>权限编码</th>
+                    <th>类型</th>
+                    <th>路由地址</th>
+                    <th>组件路径</th>
+                    <th>排序</th>
+                    <th>可见</th>
+                    <th style="width:240px;">操作</th>
+                </tr>
+                </thead>
+                <tbody id="perm-tbody">
+                <tr><td colspan="9" class="text-center text-muted">加载中...</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<!-- 新增/编辑弹窗 -->
+<div class="modal-mask" id="perm-modal">
+    <div class="modal-box">
+        <div class="modal-header">
+            <span id="perm-modal-title">新增权限</span>
+            <span class="close" data-close="perm-modal">×</span>
+        </div>
+        <div class="modal-body">
+            <form id="perm-form" novalidate>
+                <input type="hidden" id="p-id">
+                <div class="form-row">
+                    <label>上级权限</label>
+                    <div class="form-control-wrap">
+                        <select id="p-parent" class="form-control">
+                            <option value="0">作为根权限</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <label><span class="text-danger">*</span> 权限名称</label>
+                    <div class="form-control-wrap">
+                        <input type="text" id="p-name" class="form-control" maxlength="50">
+                        <p class="form-tip" id="tip-name"></p>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <label><span class="text-danger">*</span> 权限类型</label>
+                    <div class="form-control-wrap">
+                        <select id="p-type" class="form-control">
+                            <option value="1">目录</option>
+                            <option value="2">菜单</option>
+                            <option value="3">按钮</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <label>权限编码</label>
+                    <div class="form-control-wrap">
+                        <input type="text" id="p-code" class="form-control" maxlength="100" placeholder="如 system:user:list">
+                    </div>
+                </div>
+                <div class="form-row">
+                    <label>路由地址</label>
+                    <div class="form-control-wrap">
+                        <input type="text" id="p-path" class="form-control" maxlength="200" placeholder="菜单/目录使用，如 /system/user">
+                    </div>
+                </div>
+                <div class="form-row">
+                    <label>组件路径</label>
+                    <div class="form-control-wrap">
+                        <input type="text" id="p-component" class="form-control" maxlength="200">
+                    </div>
+                </div>
+                <div class="form-row">
+                    <label>图标</label>
+                    <div class="form-control-wrap">
+                        <input type="text" id="p-icon" class="form-control" maxlength="100">
+                    </div>
+                </div>
+                <div class="form-row">
+                    <label>排序号</label>
+                    <div class="form-control-wrap">
+                        <input type="number" id="p-sort" class="form-control" value="0" min="0" max="9999">
+                    </div>
+                </div>
+                <div class="form-row" style="margin-bottom:0;">
+                    <label>是否可见</label>
+                    <div class="form-control-wrap">
+                        <select id="p-visible" class="form-control">
+                            <option value="1">显示</option>
+                            <option value="0">隐藏</option>
+                        </select>
+                    </div>
+                </div>
+            </form>
+        </div>
+        <div class="modal-footer">
+            <button class="btn" data-close="perm-modal">取 消</button>
+            <button class="btn btn-primary" id="btn-save">保 存</button>
+        </div>
+    </div>
+</div>
+
+<script src="../static/js/request.js"></script>
+<script src="../static/js/common.js"></script>
+<script src="permission.js"></script>
+</body>
+</html>

@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <title>附件管理</title>
+    <link rel="stylesheet" href="../static/css/common.css">
+    <style>
+        .page-wrap { padding: 16px; }
+        .file-icon { display: inline-block; width: 28px; height: 28px; line-height: 28px; text-align: center; border-radius: 4px; background: var(--color-primary-light); color: var(--color-primary-dark); font-size: 11px; font-weight: 600; margin-right: 6px; vertical-align: middle; }
+    </style>
+</head>
+<body>
+<div class="page-wrap">
+    <div class="stat-grid" style="margin-bottom:16px;">
+        <div class="stat-card">
+            <div><div class="stat-label">附件总数</div><div class="stat-value" id="stat-total">-</div></div>
+            <div class="stat-icon">件</div>
+        </div>
+        <div class="stat-card">
+            <div><div class="stat-label">图片</div><div class="stat-value" id="stat-image">-</div></div>
+            <div class="stat-icon">图</div>
+        </div>
+        <div class="stat-card">
+            <div><div class="stat-label">文档</div><div class="stat-value" id="stat-doc">-</div></div>
+            <div class="stat-icon">文</div>
+        </div>
+        <div class="stat-card">
+            <div><div class="stat-label">总大小</div><div class="stat-value" id="stat-size">-</div></div>
+            <div class="stat-icon">大</div>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="form-inline">
+            <label>文件名</label>
+            <input type="text" id="q-name" class="form-control" placeholder="文件名称关键字" maxlength="200">
+            <label>文件类型</label>
+            <select id="q-type" class="form-control">
+                <option value="">全部类型</option>
+                <option value="1">图片</option>
+                <option value="2">文档</option>
+                <option value="3">视频</option>
+                <option value="4">音频</option>
+                <option value="5">压缩包</option>
+                <option value="6">其它</option>
+            </select>
+            <button class="btn btn-primary" id="btn-search">查询</button>
+            <button class="btn" id="btn-reset">重置</button>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="flex-between" style="margin-bottom:12px;">
+            <div class="flex gap-8">
+                <button class="btn btn-primary" id="btn-upload">上传附件</button>
+            </div>
+            <span class="text-muted" style="font-size:12px;">仅支持登录用户上传</span>
+        </div>
+        <div class="table-wrap">
+            <table class="data-table">
+                <thead>
+                <tr>
+                    <th style="width:60px;">ID</th>
+                    <th>文件名称</th>
+                    <th>类型</th>
+                    <th>扩展名</th>
+                    <th>大小</th>
+                    <th>关联文章</th>
+                    <th>下载次数</th>
+                    <th>上传人</th>
+                    <th>上传时间</th>
+                    <th style="width:160px;">操作</th>
+                </tr>
+                </thead>
+                <tbody id="attachment-tbody">
+                <tr><td colspan="10" class="text-center text-muted">加载中...</td></tr>
+                </tbody>
+            </table>
+        </div>
+        <div class="pagination" id="pagination"></div>
+    </div>
+</div>
+
+<!-- 上传弹窗 -->
+<div class="modal-mask" id="upload-modal">
+    <div class="modal-box" style="width:520px;">
+        <div class="modal-header">
+            <span>上传附件</span>
+            <span class="close" data-close="upload-modal">×</span>
+        </div>
+        <div class="modal-body">
+            <div class="form-row">
+                <label>选择文件</label>
+                <div class="form-control-wrap">
+                    <input type="file" id="f-file" class="form-control">
+                    <p class="form-tip" id="tip-file"></p>
+                </div>
+            </div>
+            <div class="form-row" style="margin-bottom:0;">
+                <label>关联文章</label>
+                <div class="form-control-wrap">
+                    <input type="number" id="f-article-id" class="form-control" placeholder="选填，文章 ID" min="1">
+                </div>
+            </div>
+        </div>
+        <div class="modal-footer">
+            <button class="btn" data-close="upload-modal">取 消</button>
+            <button class="btn btn-primary" id="btn-confirm-upload">开始上传</button>
+        </div>
+    </div>
+</div>
+
+<script src="../static/js/request.js"></script>
+<script src="../static/js/common.js"></script>
+<script src="attachment.js"></script>
+</body>
+</html>

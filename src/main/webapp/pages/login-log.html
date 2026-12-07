@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <title>登录日志</title>
+    <link rel="stylesheet" href="../static/css/common.css">
+    <style>
+        .page-wrap { padding: 16px; }
+    </style>
+</head>
+<body>
+<div class="page-wrap">
+    <div class="stat-grid" style="margin-bottom:16px;">
+        <div class="stat-card">
+            <div><div class="stat-label">今日登录次数</div><div class="stat-value" id="stat-today-total">-</div></div>
+            <div class="stat-icon">登</div>
+        </div>
+        <div class="stat-card">
+            <div><div class="stat-label">今日成功</div><div class="stat-value" id="stat-today-success">-</div></div>
+            <div class="stat-icon">功</div>
+        </div>
+        <div class="stat-card">
+            <div><div class="stat-label">今日失败</div><div class="stat-value" id="stat-today-fail">-</div></div>
+            <div class="stat-icon">败</div>
+        </div>
+        <div class="stat-card">
+            <div><div class="stat-label">本月累计</div><div class="stat-value" id="stat-month-total">-</div></div>
+            <div class="stat-icon">月</div>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="form-inline">
+            <label>账号</label>
+            <input type="text" id="q-username" class="form-control" placeholder="登录账号" maxlength="50">
+            <label>IP地址</label>
+            <input type="text" id="q-ip" class="form-control" placeholder="登录IP" maxlength="50">
+            <label>状态</label>
+            <select id="q-status" class="form-control">
+                <option value="">全部</option>
+                <option value="1">成功</option>
+                <option value="0">失败</option>
+            </select>
+            <label>开始时间</label>
+            <input type="date" id="q-begin" class="form-control">
+            <label>结束时间</label>
+            <input type="date" id="q-end" class="form-control">
+            <button class="btn btn-primary" id="btn-search">查询</button>
+            <button class="btn" id="btn-reset">重置</button>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="flex-between" style="margin-bottom:12px;">
+            <div class="flex gap-8">
+                <button class="btn btn-danger" id="btn-batch-delete">批量删除</button>
+                <button class="btn btn-danger" id="btn-clean">清空日志</button>
+            </div>
+            <span class="text-muted" style="font-size:12px;">登录日志只读，不可编辑</span>
+        </div>
+        <div class="table-wrap">
+            <table class="data-table">
+                <thead>
+                <tr>
+                    <th style="width:36px;"><input type="checkbox" id="check-all"></th>
+                    <th style="width:60px;">ID</th>
+                    <th>账号</th>
+                    <th>IP地址</th>
+                    <th>登录地点</th>
+                    <th>浏览器</th>
+                    <th>操作系统</th>
+                    <th>提示消息</th>
+                    <th>状态</th>
+                    <th>登录时间</th>
+                    <th style="width:100px;">操作</th>
+                </tr>
+                </thead>
+                <tbody id="log-tbody">
+                <tr><td colspan="11" class="text-center text-muted">加载中...</td></tr>
+                </tbody>
+            </table>
+        </div>
+        <div class="pagination" id="pagination"></div>
+    </div>
+</div>
+
+<script src="../static/js/request.js"></script>
+<script src="../static/js/common.js"></script>
+<script src="login-log.js"></script>
+</body>
+</html>

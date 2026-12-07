@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.cms.mapper.SysLoginLogMapper">
+
+    <!-- 登录日志完整结果映射 -->
+    <resultMap id="SysLoginLogResultMap" type="com.cms.entity.SysLoginLog">
+        <id     column="id"               property="id"/>
+        <result column="username"         property="username"/>
+        <result column="login_ip"         property="loginIp"/>
+        <result column="login_location"   property="loginLocation"/>
+        <result column="browser"          property="browser"/>
+        <result column="os"              property="os"/>
+        <result column="message"          property="message"/>
+        <result column="login_time"       property="loginTime"/>
+        <result column="status"           property="status"/>
+        <result column="create_time"      property="createTime"/>
+        <result column="update_time"      property="updateTime"/>
+        <result column="create_by"        property="createBy"/>
+        <result column="update_by"        property="updateBy"/>
+        <result column="deleted"          property="deleted"/>
+    </resultMap>
+
+    <!-- 条件分页查询登录日志，全部使用 #{} 占位防注入 -->
+    <select id="selectLoginLogPage" resultMap="SysLoginLogResultMap">
+        SELECT l.id, l.username, l.login_ip, l.login_location, l.browser, l.os,
+               l.message, l.login_time, l.status, l.create_time, l.update_time,
+               l.create_by, l.update_by, l.deleted
+        FROM sys_login_log l
+        WHERE l.deleted = 0
+        <if test="username != null and username != ''">
+            AND l.username LIKE CONCAT('%', #{username}, '%')
+        </if>
+        <if test="status != null">
+            AND l.status = #{status}
+        </if>
+        <if test="loginIp != null and loginIp != ''">
+            AND l.login_ip LIKE CONCAT('%', #{loginIp}, '%')
+        </if>
+        <if test="beginTime != null and beginTime != ''">
+            AND l.login_time &gt;= #{beginTime}
+        </if>
+        <if test="endTime != null and endTime != ''">
+            AND l.login_time &lt;= #{endTime}
+        </if>
+        ORDER BY l.login_time DESC, l.id DESC
+    </select>
+
+    <!-- 物理清空全部登录日志 -->
+    <delete id="physicallyClearAll">
+        DELETE FROM sys_login_log
+    </delete>
+
+</mapper>

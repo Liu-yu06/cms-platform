@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <title>客户管理</title>
+    <link rel="stylesheet" href="../static/css/common.css">
+    <style>
+        .page-wrap { padding: 16px; }
+        .follow-item { padding: 10px 0; border-bottom: 1px dashed var(--color-border); }
+        .follow-item:last-child { border-bottom: none; }
+    </style>
+</head>
+<body>
+<div class="page-wrap">
+    <!-- 客户统计概览 -->
+    <div class="stat-grid" id="cust-stat-grid" style="margin-bottom:16px;">
+        <div class="stat-card">
+            <div>
+                <div class="stat-label">客户总数</div>
+                <div class="stat-value" id="stat-cust-total">-</div>
+            </div>
+            <div class="stat-icon">客</div>
+        </div>
+        <div class="stat-card">
+            <div>
+                <div class="stat-label">潜在客户</div>
+                <div class="stat-value" id="stat-cust-potential">-</div>
+            </div>
+            <div class="stat-icon">潜</div>
+        </div>
+        <div class="stat-card">
+            <div>
+                <div class="stat-label">成交客户</div>
+                <div class="stat-value" id="stat-cust-deal">-</div>
+            </div>
+            <div class="stat-icon">交</div>
+        </div>
+        <div class="stat-card">
+            <div>
+                <div class="stat-label">成交总额</div>
+                <div class="stat-value" id="stat-cust-amount">-</div>
+            </div>
+            <div class="stat-icon">额</div>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="form-inline">
+            <label>客户名称</label>
+            <input type="text" id="q-name" class="form-control" placeholder="客户名称" maxlength="100">
+            <label>公司</label>
+            <input type="text" id="q-company" class="form-control" placeholder="公司名称" maxlength="150">
+            <label>联系人</label>
+            <input type="text" id="q-contact" class="form-control" placeholder="联系人姓名" maxlength="50">
+            <label>手机号</label>
+            <input type="text" id="q-phone" class="form-control" placeholder="联系电话" maxlength="20">
+            <label>等级</label>
+            <select id="q-level" class="form-control">
+                <option value="">全部等级</option>
+                <option value="1">普通客户</option>
+                <option value="2">银卡客户</option>
+                <option value="3">金卡客户</option>
+                <option value="4">铂金客户</option>
+                <option value="5">钻石客户</option>
+            </select>
+            <label>状态</label>
+            <select id="q-status" class="form-control">
+                <option value="">全部状态</option>
+                <option value="1">潜在客户</option>
+                <option value="2">意向客户</option>
+                <option value="3">成交客户</option>
+                <option value="4">流失客户</option>
+            </select>
+            <label>来源</label>
+            <select id="q-source" class="form-control">
+                <option value="">全部来源</option>
+                <option value="1">官网注册</option>
+                <option value="2">广告投放</option>
+                <option value="3">电话咨询</option>
+                <option value="4">线下活动</option>
+                <option value="5">客户转介绍</option>
+                <option value="6">展会渠道</option>
+                <option value="7">其他渠道</option>
+            </select>
+            <button class="btn btn-primary" id="btn-search">查询</button>
+            <button class="btn" id="btn-reset">重置</button>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="flex-between" style="margin-bottom:12px;">
+            <div class="flex gap-8">
+                <button class="btn btn-primary" id="btn-add">新 增</button>
+                <button class="btn btn-danger" id="btn-batch-delete">批量删除</button>
+                <button class="btn" id="btn-export">导出CSV</button>
+            </div>
+            <span class="text-muted" style="font-size:12px;">勾选后可批量删除</span>
+        </div>
+        <div class="table-wrap">
+            <table class="data-table">
+                <thead>
+                <tr>
+                    <th style="width:36px;"><input type="checkbox" id="check-all"></th>
+                    <th style="width:60px;">ID</th>
+                    <th>客户名称</th>
+                    <th>客户编号</th>
+                    <th>公司</th>
+                    <th>联系人</th>
+                    <th>手机号</th>
+                    <th>等级</th>
+                    <th>状态</th>
+                    <th>负责人</th>
+                    <th>成交金额</th>
+                    <th>创建时间</th>
+                    <th style="width:340px;">操作</th>
+                </tr>
+                </thead>
+                <tbody id="customer-tbody">
+                <tr><td colspan="13" class="text-center text-muted">加载中...</td></tr>
+                </tbody>
+            </table>
+        </div>
+        <div class="pagination" id="pagination"></div>
+    </div>
+</div>
+
+<!-- 新增/编辑客户弹窗 -->
+<div class="modal-mask" id="customer-modal">
+    <div class="modal-box modal-lg">
+        <div class="modal-header">
+            <span id="customer-modal-title">新增客户</span>
+            <span class="close" data-close="customer-modal">×</span>
+        </div>
+        <div class="modal-body">
+            <form id="customer-form" novalidate>
+                <input type="hidden" id="cu-id">
+                <div class="form-row">
+                    <label><span class="text-danger">*</span> 客户名称</label>
+                    <div class="form-control-wrap">
+                        <input type="text" id="cu-name" class="form-control" maxlength="100">
+                        <p class="form-tip" id="tip-name"></p>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <label>客户编号</label>
+                    <div class="form-control-wrap">
+                        <input type="text" id="cu-code" class="form-control" maxlength="50" placeholder="选填，字母数字短横线">
+                    </div>
+                </div>
+                <div class="form-row">
+                    <label>公司名称</label>
+                    <div class="form-control-wrap">
+                        <input type="text" id="cu-company" class="form-control" maxlength="150">
+                    </div>
+                </div>
+                <div class="form-row">
+                    <label>联系人</label>
+                    <div class="form-control-wrap">
+                        <input type="text" id="cu-contact" class="form-control" maxlength="50">
+                    </div>
+                </div>
+                <div class="form-row">
+                    <label>手机号</label>
+                    <div class="form-control-wrap">
+                        <input type="text" id="cu-phone" class="form-control" maxlength="20">
+                        <p class="form-tip" id="tip-phone"></p>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <label>邮箱</label>
+                    <div class="form-control-wrap">
+                        <input type="text" id="cu-email" class="form-control" maxlength="100">
+                        <p class="form-tip" id="tip-email"></p>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <label>性别</label>
+                    <div class="form-control-wrap">
+                        <select id="cu-gender" class="form-control">
+                            <option value="0">未知</option>
+                            <option value="1">男</option>
+                            <option value="2">女</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <label>客户等级</label>
+                    <div class="form-control-wrap">
+                        <select id="cu-level" class="form-control">
+                            <option value="1">普通客户</option>
+                            <option value="2">银卡客户</option>
+                            <option value="3">金卡客户</option>
+                            <option value="4">铂金客户</option>
+                            <option value="5">钻石客户</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <label>客户来源</label>
+                    <div class="form-control-wrap">
+                        <select id="cu-source" class="form-control">
+                            <option value="1">官网注册</option>
+                            <option value="2">广告投放</option>
+                            <option value="3">电话咨询</option>
+                            <option value="4">线下活动</option>
+                            <option value="5">客户转介绍</option>
+                            <option value="6">展会渠道</option>
+                            <option value="7">其他渠道</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <label>所属行业</label>
+                    <div class="form-control-wrap">
+                        <input type="text" id="cu-industry" class="form-control" maxlength="100">
+                    </div>
+                </div>
+                <div class="form-row">
+                    <label>官网</label>
+                    <div class="form-control-wrap">
+                        <input type="text" id="cu-website" class="form-control" maxlength="255">
+                    </div>
+                </div>
+                <div class="form-row">
+                    <label>所在地区</label>
+                    <div class="form-control-wrap">
+                        <input type="text" id="cu-region" class="form-control" maxlength="100">
+                    </div>
+                </div>
+                <div class="form-row">
+                    <label>详细地址</label>
+                    <div class="form-control-wrap">
+                        <input type="text" id="cu-address" class="form-control" maxlength="255">
+                    </div>
+                </div>
+                <div class="form-row">
+                    <label>下次跟进</label>
+                    <div class="form-control-wrap">
+                        <input type="date" id="cu-next" class="form-control">
+                    </div>
+                </div>
+                <div class="form-row" style="margin-bottom:0;">
+                    <label>备注</label>
+                    <div class="form-control-wrap">
+                        <textarea id="cu-remark" class="form-control" maxlength="500"></textarea>
+                    </div>
+                </div>
+            </form>
+        </div>
+        <div class="modal-footer">
+            <button class="btn" data-close="customer-modal">取 消</button>
+            <button class="btn btn-primary" id="btn-save">保 存</button>
+        </div>
+    </div>
+</div>
+
+<!-- 分配负责人弹窗 -->
+<div class="modal-mask" id="owner-modal">
+    <div class="modal-box" style="width:480px;">
+        <div class="modal-header">
+            <span>分配负责人</span>
+            <span class="close" data-close="owner-modal">×</span>
+        </div>
+        <div class="modal-body">
+            <p class="text-muted" style="margin-top:0;">正在为客户：<strong id="owner-customer-name"></strong></p>
+            <div class="form-row" style="margin-bottom:0;">
+                <label>负责人</label>
+                <div class="form-control-wrap">
+                    <select id="owner-user" class="form-control">
+                        <option value="">暂不分配</option>
+                    </select>
+                </div>
+            </div>
+        </div>
+        <div class="modal-footer">
+            <button class="btn" data-close="owner-modal">取 消</button>
+            <button class="btn btn-primary" id="btn-save-owner">保 存</button>
+        </div>
+    </div>
+</div>
+
+<!-- 查看跟进记录弹窗 -->
+<div class="modal-mask" id="follow-modal">
+    <div class="modal-box modal-lg">
+        <div class="modal-header">
+            <span>跟进记录 - <span id="follow-customer-name"></span></span>
+            <span class="close" data-close="follow-modal">×</span>
+        </div>
+        <div class="modal-body" id="follow-list">
+            <p class="text-muted">加载中...</p>
+        </div>
+        <div class="modal-footer">
+            <button class="btn" data-close="follow-modal">关 闭</button>
+        </div>
+    </div>
+</div>
+
+<script src="../static/js/request.js"></script>
+<script src="../static/js/common.js"></script>
+<script src="customer.js"></script>
+</body>
+</html>

@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <title>系统登录 - cms-platform</title>
+    <link rel="stylesheet" href="../static/css/common.css">
+</head>
+<body class="login-page">
+    <div class="login-card">
+        <h1>cms-platform</h1>
+        <p class="sub">企业级内容管理与客户关系管理平台</p>
+        <form id="login-form" autocomplete="off">
+            <input type="text" id="username" class="form-control" placeholder="请输入登录账号" maxlength="50">
+            <input type="password" id="password" class="form-control" placeholder="请输入登录密码" maxlength="32">
+            <div class="login-captcha">
+                <input type="text" id="captcha" class="form-control" placeholder="验证码计算结果" maxlength="6">
+                <img id="captcha-image" alt="点击刷新验证码" title="点击刷新">
+            </div>
+            <p class="form-tip" id="login-tip"></p>
+            <button type="submit" class="btn btn-primary">登 录</button>
+        </form>
+        <p class="text-muted text-center mt-16" style="font-size:12px;">
+            初始账号 admin / admin123，请勿在公共设备保持登录
+        </p>
+    </div>
+    <script src="../static/js/request.js"></script>
+    <script src="../static/js/common.js"></script>
+    <script src="login.js"></script>
+</body>
+</html>

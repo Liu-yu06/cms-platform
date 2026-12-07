@@ -1,0 +1,98 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.cms.mapper.SysUserMapper">
+
+    <!-- 用户实体完整结果映射：含继承自 BaseEntity 的审计字段 -->
+    <resultMap id="SysUserResultMap" type="com.cms.entity.SysUser">
+        <id     column="id"               property="id"/>
+        <result column="username"         property="username"/>
+        <result column="password"         property="password"/>
+        <result column="salt"             property="salt"/>
+        <result column="nickname"         property="nickname"/>
+        <result column="real_name"        property="realName"/>
+        <result column="gender"           property="gender"/>
+        <result column="email"            property="email"/>
+        <result column="phone"            property="phone"/>
+        <result column="avatar"           property="avatar"/>
+        <result column="department"       property="department"/>
+        <result column="position"         property="position"/>
+        <result column="remark"           property="remark"/>
+        <result column="last_login_time"  property="lastLoginTime"/>
+        <result column="last_login_ip"    property="lastLoginIp"/>
+        <result column="fail_count"       property="failCount"/>
+        <result column="lock_time"        property="lockTime"/>
+        <result column="status"           property="status"/>
+        <result column="create_time"      property="createTime"/>
+        <result column="update_time"      property="updateTime"/>
+        <result column="create_by"       property="createBy"/>
+        <result column="update_by"        property="updateBy"/>
+        <result column="deleted"          property="deleted"/>
+    </resultMap>
+
+    <!-- 用户表全部列片段，供自定义查询复用 -->
+    <sql id="userColumns">
+        u.id, u.username, u.password, u.salt, u.nickname, u.real_name,
+        u.gender, u.email, u.phone, u.avatar, u.department, u.position,
+        u.remark, u.last_login_time, u.last_login_ip, u.fail_count, u.lock_time, u.status,
+        u.create_time, u.update_time, u.create_by, u.update_by, u.deleted
+    </sql>
+
+    <!-- 密码错误计数：数据库侧自增，达到阈值时写入锁定截止时间 -->
+    <update id="recordLoginFailure">
+        UPDATE sys_user
+        SET fail_count = fail_count + 1
+        <if test="lockTime != null">
+            , lock_time = #{lockTime}
+        </if>
+        WHERE id = #{userId} AND deleted = 0
+    </update>
+
+    <!-- 登录成功：清零失败计数与锁定时间 -->
+    <update id="resetLoginFailure">
+        UPDATE sys_user
+        SET fail_count = 0, lock_time = NULL
+        WHERE id = #{userId} AND deleted = 0
+    </update>
+
+    <!-- 按用户名查询未删除用户，登录鉴权入口 -->
+    <select id="selectByUsername" resultMap="SysUserResultMap">
+        SELECT
+        <include refid="userColumns"/>
+        FROM sys_user u
+        WHERE u.username = #{username}
+          AND u.deleted = 0
+        LIMIT 1
+    </select>
+
+    <!-- 用户 -> 角色 关联：查询该用户拥有的全部角色编码（含停用角色也返回，供上层判断） -->
+    <select id="selectRoleCodesByUserId" resultType="java.lang.String">
+        SELECT r.role_code
+        FROM sys_user_role ur
+        INNER JOIN sys_role r
+                ON r.id = ur.role_id
+               AND r.deleted = 0
+        WHERE ur.user_id = #{userId}
+          AND ur.deleted = 0
+        GROUP BY r.role_code, r.role_sort
+        ORDER BY r.role_sort ASC
+    </select>
+
+    <!-- 用户 -> 角色 -> 权限 关联：一次查出该用户全部有效权限标识，避免 N+1 -->
+    <select id="selectPermissionCodesByUserId" resultType="java.lang.String">
+        SELECT DISTINCT p.permission_code
+        FROM sys_user_role ur
+        INNER JOIN sys_role_permission rp
+                ON rp.role_id = ur.role_id
+               AND rp.deleted = 0
+        INNER JOIN sys_permission p
+                ON p.id = rp.permission_id
+               AND p.deleted = 0
+               AND p.status = 1
+        WHERE ur.user_id = #{userId}
+          AND ur.deleted = 0
+          AND p.permission_code IS NOT NULL
+          AND p.permission_code != ''
+    </select>
+
+</mapper>

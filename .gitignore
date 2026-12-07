@@ -1,0 +1,29 @@
+# ---------- 构建产物 ----------
+target/
+*.war
+*.ear
+*.class
+
+# ---------- IDE ----------
+.idea/
+*.iml
+*.ipr
+*.iws
+.vscode/
+.settings/
+.project
+.classpath
+*.suo
+
+# ---------- 含口令的本地配置（只提交 .example 模板） ----------
+src/main/resources/jdbc.properties
+jdbc.properties
+
+# ---------- 日志与运行时文件 ----------
+logs/
+*.log
+upload/
+
+# ---------- 操作系统 ----------
+.DS_Store
+Thumbs.db

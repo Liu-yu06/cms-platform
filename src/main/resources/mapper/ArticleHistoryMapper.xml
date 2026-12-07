@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.cms.mapper.ArticleHistoryMapper">
+
+    <!-- 写入快照：文章当前内容 + 下一版本号在同一条语句内取得 -->
+    <insert id="insertSnapshot">
+        INSERT INTO cms_article_history
+            (article_id, version_no, title, category_id, summary, content,
+             cover_image, article_type, source, source_url,
+             editor_id, editor_name, change_type, status,
+             create_time, update_time, create_by, update_by, deleted)
+        SELECT a.id, v.next_no, a.title, a.category_id, a.summary, a.content,
+               a.cover_image, a.article_type, a.source, a.source_url,
+               #{editorId}, #{editorName}, #{changeType}, 1,
+               NOW(), NOW(), #{editorId}, #{editorId}, 0
+        FROM cms_article a
+        INNER JOIN (
+            SELECT IFNULL(MAX(h.version_no), 0) + 1 AS next_no
+            FROM cms_article_history h
+            WHERE h.article_id = #{articleId}
+        ) v
+        WHERE a.id = #{articleId} AND a.deleted = 0
+    </insert>
+
+    <!-- 版本列表：只取概要字段，分类名称按快照时的分类 ID 关联（分类逻辑删除后仍可显示名称） -->
+    <select id="selectHistoryList" resultType="com.cms.vo.ArticleHistoryVO">
+        SELECT h.id, h.article_id, h.version_no, h.title, h.summary,
+               h.editor_name, h.change_type, h.create_time,
+               c.category_name
+        FROM cms_article_history h
+        LEFT JOIN cms_category c ON c.id = h.category_id
+        WHERE h.article_id = #{articleId} AND h.deleted = 0
+        ORDER BY h.version_no DESC
+    </select>
+
+    <!-- 版本数量统计 -->
+    <select id="countByArticleId" resultType="java.lang.Integer">
+        SELECT COUNT(1)
+        FROM cms_article_history
+        WHERE article_id = #{articleId} AND deleted = 0
+    </select>
+
+</mapper>

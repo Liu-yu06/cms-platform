@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <title>标签管理</title>
+    <link rel="stylesheet" href="../static/css/common.css">
+    <style>
+        .page-wrap { padding: 16px; }
+        .tag-color-swatch { display: inline-block; width: 14px; height: 14px; border-radius: 3px; vertical-align: middle; border: 1px solid var(--color-border); }
+    </style>
+</head>
+<body>
+<div class="page-wrap">
+    <div class="card">
+        <div class="form-inline">
+            <label>标签名</label>
+            <input type="text" id="q-name" class="form-control" placeholder="标签名称关键字" maxlength="50">
+            <button class="btn btn-primary" id="btn-search">查询</button>
+            <button class="btn" id="btn-reset">重置</button>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="flex-between" style="margin-bottom:12px;">
+            <div class="flex gap-8">
+                <button class="btn btn-primary" id="btn-add">新 增</button>
+                <button class="btn btn-danger" id="btn-batch-delete">批量删除</button>
+            </div>
+            <span class="text-muted" style="font-size:12px;">勾选后可批量删除</span>
+        </div>
+        <div class="table-wrap">
+            <table class="data-table">
+                <thead>
+                <tr>
+                    <th style="width:36px;"><input type="checkbox" id="check-all"></th>
+                    <th style="width:60px;">ID</th>
+                    <th>标签名称</th>
+                    <th>颜色标识</th>
+                    <th>文章数</th>
+                    <th>备注</th>
+                    <th>创建时间</th>
+                    <th style="width:160px;">操作</th>
+                </tr>
+                </thead>
+                <tbody id="tag-tbody">
+                <tr><td colspan="8" class="text-center text-muted">加载中...</td></tr>
+                </tbody>
+            </table>
+        </div>
+        <div class="pagination" id="pagination"></div>
+    </div>
+</div>
+
+<!-- 新增/编辑弹窗 -->
+<div class="modal-mask" id="tag-modal">
+    <div class="modal-box" style="width:520px;">
+        <div class="modal-header">
+            <span id="tag-modal-title">新增标签</span>
+            <span class="close" data-close="tag-modal">×</span>
+        </div>
+        <div class="modal-body">
+            <form id="tag-form" novalidate>
+                <input type="hidden" id="t-id">
+                <div class="form-row">
+                    <label><span class="text-danger">*</span> 标签名称</label>
+                    <div class="form-control-wrap">
+                        <input type="text" id="t-name" class="form-control" maxlength="30" placeholder="请输入标签名称">
+                        <p class="form-tip" id="tip-name"></p>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <label>标签颜色</label>
+                    <div class="form-control-wrap">
+                        <div class="flex gap-8" style="align-items:center;">
+                            <input type="color" id="t-color" value="#2aa198" style="width:60px;height:36px;padding:2px;border:1px solid var(--color-border);border-radius:4px;cursor:pointer;">
+                            <input type="text" id="t-color-text" class="form-control" maxlength="20" value="#2aa198" placeholder="#2aa198">
+                        </div>
+                        <div class="flex gap-8 mt-8" id="color-presets" style="flex-wrap:wrap;">
+                            <button type="button" class="btn btn-sm preset" data-color="#2aa198" style="background:#2aa198;color:#fff;padding:2px 10px;">青绿</button>
+                            <button type="button" class="btn btn-sm preset" data-color="#1f6f8b" style="background:#1f6f8b;color:#fff;padding:2px 10px;">深蓝</button>
+                            <button type="button" class="btn btn-sm preset" data-color="#d98c2b" style="background:#d98c2b;color:#fff;padding:2px 10px;">橙黄</button>
+                            <button type="button" class="btn btn-sm preset" data-color="#c94b4b" style="background:#c94b4b;color:#fff;padding:2px 10px;">红色</button>
+                            <button type="button" class="btn btn-sm preset" data-color="#2e9e5b" style="background:#2e9e5b;color:#fff;padding:2px 10px;">绿色</button>
+                            <button type="button" class="btn btn-sm preset" data-color="#5b8db8" style="background:#5b8db8;color:#fff;padding:2px 10px;">天蓝</button>
+                            <button type="button" class="btn btn-sm preset" data-color="#9c27b0" style="background:#9c27b0;color:#fff;padding:2px 10px;">紫色</button>
+                            <button type="button" class="btn btn-sm preset" data-color="#607d8b" style="background:#607d8b;color:#fff;padding:2px 10px;">灰色</button>
+                        </div>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <label>备注</label>
+                    <div class="form-control-wrap">
+                        <textarea id="t-remark" class="form-control" maxlength="200" placeholder="选填"></textarea>
+                    </div>
+                </div>
+            </form>
+        </div>
+        <div class="modal-footer">
+            <button class="btn" data-close="tag-modal">取 消</button>
+            <button class="btn btn-primary" id="btn-save">保 存</button>
+        </div>
+    </div>
+</div>
+
+<script src="../static/js/request.js"></script>
+<script src="../static/js/common.js"></script>
+<script src="tag.js"></script>
+</body>
+</html>

@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.cms.mapper.CommentMapper">
+
+    <!-- 评论后台分页结果映射 -->
+    <resultMap id="CommentResultMap" type="com.cms.vo.CommentVO">
+        <id column="id" property="id"/>
+        <result column="article_id" property="articleId"/>
+        <result column="article_title" property="articleTitle"/>
+        <result column="user_id" property="userId"/>
+        <result column="parent_id" property="parentId"/>
+        <result column="reply_to_user_id" property="replyToUserId"/>
+        <result column="nickname" property="nickname"/>
+        <result column="content" property="content"/>
+        <result column="like_count" property="likeCount"/>
+        <result column="status" property="status"/>
+        <result column="create_time" property="createTime"/>
+    </resultMap>
+
+    <!-- 评论后台分页查询，左连文章表带文章标题 -->
+    <select id="selectCommentPage" resultMap="CommentResultMap">
+        SELECT c.id, c.article_id, a.title AS article_title, c.user_id,
+               c.parent_id, c.reply_to_user_id, c.nickname, c.content,
+               c.like_count, c.status, c.create_time
+        FROM cms_comment c
+        LEFT JOIN cms_article a ON a.id = c.article_id AND a.deleted = 0
+        WHERE c.deleted = 0
+        <if test="query.articleId != null">
+            AND c.article_id = #{query.articleId}
+        </if>
+        <if test="query.nickname != null and query.nickname != ''">
+            AND c.nickname LIKE CONCAT('%', #{query.nickname}, '%')
+        </if>
+        <if test="query.status != null">
+            AND c.status = #{query.status}
+        </if>
+        <if test="query.content != null and query.content != ''">
+            AND c.content LIKE CONCAT('%', #{query.content}, '%')
+        </if>
+        <if test="orderBySql != null and orderBySql != ''">
+            ORDER BY ${orderBySql}
+        </if>
+        <if test="orderBySql == null or orderBySql == ''">
+            ORDER BY c.create_time DESC
+        </if>
+    </select>
+
+    <!-- 楼中楼查询：某文章的全部评论（一级与二级混合，按时间排序，服务端组装树） -->
+    <select id="selectCommentTreeByArticleId" resultType="com.cms.vo.CommentTreeVO">
+        SELECT id, article_id, parent_id, reply_to_user_id,
+               nickname, content, like_count, status, create_time
+        FROM cms_comment
+        WHERE article_id = #{articleId} AND deleted = 0
+        <if test="status != null">
+            AND status = #{status}
+        </if>
+        ORDER BY create_time ASC
+    </select>
+
+    <!-- 统计文章已通过评论数 -->
+    <select id="countApprovedByArticleId" resultType="java.lang.Long">
+        SELECT COUNT(1)
+        FROM cms_comment
+        WHERE article_id = #{articleId} AND status = 1 AND deleted = 0
+    </select>
+
+</mapper>

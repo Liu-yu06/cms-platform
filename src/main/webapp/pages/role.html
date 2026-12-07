@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <title>角色管理</title>
+    <link rel="stylesheet" href="../static/css/common.css">
+    <style>
+        .page-wrap { padding: 16px; }
+        .perm-tree { max-height: 360px; overflow-y: auto; border: 1px solid var(--color-border); border-radius: 4px; padding: 10px; }
+        .perm-tree ul { list-style: none; padding-left: 20px; margin: 4px 0; }
+        .perm-tree > ul { padding-left: 0; }
+        .perm-tree li { padding: 3px 0; }
+        .perm-tree label { display: inline-flex; align-items: center; gap: 4px; font-weight: normal; color: var(--color-text-main); }
+    </style>
+</head>
+<body>
+<div class="page-wrap">
+    <div class="card">
+        <div class="form-inline">
+            <label>角色名</label>
+            <input type="text" id="q-name" class="form-control" placeholder="角色名称" maxlength="50">
+            <label>权限字符</label>
+            <input type="text" id="q-code" class="form-control" placeholder="角色编码" maxlength="50">
+            <label>状态</label>
+            <select id="q-status" class="form-control">
+                <option value="">全部状态</option>
+                <option value="1">启用</option>
+                <option value="0">停用</option>
+            </select>
+            <button class="btn btn-primary" id="btn-search">查询</button>
+            <button class="btn" id="btn-reset">重置</button>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="flex-between" style="margin-bottom:12px;">
+            <div class="flex gap-8">
+                <button class="btn btn-primary" id="btn-add">新 增</button>
+                <button class="btn btn-danger" id="btn-batch-delete">批量删除</button>
+            </div>
+        </div>
+        <div class="table-wrap">
+            <table class="data-table">
+                <thead>
+                <tr>
+                    <th style="width:36px;"><input type="checkbox" id="check-all"></th>
+                    <th style="width:60px;">ID</th>
+                    <th>角色名称</th>
+                    <th>角色编码</th>
+                    <th>排序</th>
+                    <th>数据范围</th>
+                    <th>状态</th>
+                    <th>备注</th>
+                    <th style="width:260px;">操作</th>
+                </tr>
+                </thead>
+                <tbody id="role-tbody">
+                <tr><td colspan="9" class="text-center text-muted">加载中...</td></tr>
+                </tbody>
+            </table>
+        </div>
+        <div class="pagination" id="pagination"></div>
+    </div>
+</div>
+
+<!-- 新增/编辑角色弹窗 -->
+<div class="modal-mask" id="role-modal">
+    <div class="modal-box">
+        <div class="modal-header">
+            <span id="role-modal-title">新增角色</span>
+            <span class="close" data-close="role-modal">×</span>
+        </div>
+        <div class="modal-body">
+            <form id="role-form" novalidate>
+                <input type="hidden" id="r-id">
+                <div class="form-row">
+                    <label><span class="text-danger">*</span> 角色名称</label>
+                    <div class="form-control-wrap">
+                        <input type="text" id="r-name" class="form-control" maxlength="30" placeholder="如：内容编辑">
+                        <p class="form-tip" id="tip-name"></p>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <label><span class="text-danger">*</span> 角色编码</label>
+                    <div class="form-control-wrap">
+                        <input type="text" id="r-code" class="form-control" maxlength="100" placeholder="如：content:editor">
+                        <p class="form-tip" id="tip-code"></p>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <label>排序号</label>
+                    <div class="form-control-wrap">
+                        <input type="number" id="r-sort" class="form-control" value="0" min="0" max="9999">
+                    </div>
+                </div>
+                <div class="form-row">
+                    <label>数据范围</label>
+                    <div class="form-control-wrap">
+                        <select id="r-scope" class="form-control">
+                            <option value="1">全部数据</option>
+                            <option value="2">本部门数据</option>
+                            <option value="3">本部门及以下</option>
+                            <option value="4">仅本人数据</option>
+                            <option value="5">自定义数据</option>
+                        </select>
+                        <p class="form-tip" style="color:var(--color-text-sub);margin-top:4px;">
+                            控制该角色登录后能看到的数据行范围，默认全部数据
+                        </p>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <label>状态</label>
+                    <div class="form-control-wrap">
+                        <select id="r-status" class="form-control">
+                            <option value="1">启用</option>
+                            <option value="0">停用</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-row" style="margin-bottom:0;">
+                    <label>备注</label>
+                    <div class="form-control-wrap">
+                        <textarea id="r-remark" class="form-control" maxlength="200"></textarea>
+                    </div>
+                </div>
+            </form>
+        </div>
+        <div class="modal-footer">
+            <button class="btn" data-close="role-modal">取 消</button>
+            <button class="btn btn-primary" id="btn-save">保 存</button>
+        </div>
+    </div>
+</div>
+
+<!-- 分配权限弹窗 -->
+<div class="modal-mask" id="perm-modal">
+    <div class="modal-box modal-lg">
+        <div class="modal-header">
+            <span>分配权限 - <span id="perm-role-name"></span></span>
+            <span class="close" data-close="perm-modal">×</span>
+        </div>
+        <div class="modal-body">
+            <div class="flex gap-8" style="margin-bottom:10px;">
+                <button class="btn btn-sm" id="btn-expand-all">展开全部</button>
+                <button class="btn btn-sm" id="btn-check-all">全选</button>
+                <button class="btn btn-sm" id="btn-uncheck-all">全不选</button>
+            </div>
+            <div class="perm-tree" id="perm-tree">
+                <span class="text-muted">加载权限树中...</span>
+            </div>
+        </div>
+        <div class="modal-footer">
+            <button class="btn" data-close="perm-modal">取 消</button>
+            <button class="btn btn-primary" id="btn-save-perm">保存权限</button>
+        </div>
+    </div>
+</div>
+
+<script src="../static/js/request.js"></script>
+<script src="../static/js/common.js"></script>
+<script src="role.js"></script>
+</body>
+</html>

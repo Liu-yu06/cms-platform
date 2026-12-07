@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.cms.mapper.CategoryMapper">
+
+    <!-- 统计直属子分类数量 -->
+    <select id="countDirectChildren" resultType="int">
+        SELECT COUNT(1)
+        FROM cms_category
+        WHERE parent_id = #{parentId} AND deleted = 0
+    </select>
+
+    <!-- 刷新分类文章数冗余字段 -->
+    <update id="updateArticleCount">
+        UPDATE cms_category
+        SET article_count = #{articleCount}
+        WHERE id = #{categoryId} AND deleted = 0
+    </update>
+
+</mapper>
