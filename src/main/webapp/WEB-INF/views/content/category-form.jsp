@@ -37,8 +37,20 @@
             <input type="text" id="categoryCode" value="${categoryDetail.categoryCode}">
         </div>
         <div class="form-group">
-            <label>父级分类（0 为顶级）</label>
-            <input type="number" id="parentId" value="${isEdit ? categoryDetail.parentId : 0}">
+            <label>父级分类</label>
+            <select id="parentId">
+                <option value="0" ${(!isEdit and preselectParentId == 0) ? 'selected' : (isEdit and categoryDetail.parentId == 0 ? 'selected' : '')}>
+                    顶级分类（作为一级大分类）
+                </option>
+                <c:forEach items="${parentOptions}" var="opt">
+                    <c:if test="${not isEdit or opt.id != categoryDetail.id}">
+                        <option value="${opt.id}"
+                            ${(!isEdit and preselectParentId == opt.id) ? 'selected' : (isEdit and categoryDetail.parentId == opt.id ? 'selected' : '')}>
+                            <c:out value="${opt.categoryName}"/>（<c:out value="${opt.categoryCode}"/>）
+                        </option>
+                    </c:if>
+                </c:forEach>
+            </select>
         </div>
         <div class="form-group">
             <label>排序号</label>

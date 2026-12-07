@@ -34,7 +34,7 @@
     <div style="display:flex;justify-content:space-between;align-items:center;margin:0 0 18px;">
         <h2 style="margin:0;font-size:17px;color:#2d3748;">分类管理</h2>
         <cms:auth permission="content:category:add"><a class="op-link" style="background:#3563e9;color:#fff;padding:8px 16px;border-radius:5px;margin-left:0;"
-           href="${ctx}/content/categories/new">+ 新增分类</a></cms:auth>
+           href="${ctx}/content/categories/new">+ 新增一级分类</a></cms:auth>
     </div>
 
     <c:forEach items="${categoryTree}" var="parent">
@@ -47,6 +47,8 @@
                 <span class="op-area">
                     <a class="count-pill" href="${ctx}/content/categories/${parent.id}/articles" title="查看该分类下的文章">文章 ${parent.articleCount} 篇</a>
                     <a class="op-link" href="${ctx}/content/categories/${parent.id}/articles">查看文章</a>
+                    <cms:auth permission="content:category:add"><a class="op-link" style="color:#14b8a6;"
+                       href="${ctx}/content/categories/new?parentId=${parent.id}">+ 新增子分类</a></cms:auth>
                     <cms:auth permission="content:category:edit"><a class="op-link" href="${ctx}/content/categories/${parent.id}/edit">编辑</a></cms:auth>
                     <cms:auth permission="content:category:delete"><a class="op-link op-danger" href="javascript:void(0);"
                        onclick="deleteCategory(${parent.id})">删除</a></cms:auth>
@@ -67,7 +69,11 @@
                 </div>
             </c:forEach>
             <c:if test="${empty parent.children}">
-                <div class="child-row"><span class="meta">暂无子分类</span></div>
+                <div class="child-row">
+                    <span class="meta">暂无子分类</span>
+                    <cms:auth permission="content:category:add"><a class="op-link" style="color:#14b8a6;"
+                       href="${ctx}/content/categories/new?parentId=${parent.id}">+ 新增子分类</a></cms:auth>
+                </div>
             </c:if>
         </div>
     </c:forEach>

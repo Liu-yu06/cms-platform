@@ -1,6 +1,8 @@
 package com.cms.controller.page;
 
+import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.cms.annotation.RequiresPermission;
+import com.cms.common.Constants;
 import com.cms.dto.ArticleQueryDTO;
 import com.cms.dto.AttachmentQueryDTO;
 import com.cms.dto.CommentQueryDTO;
@@ -17,6 +19,9 @@ import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.RequestParam;
+
+import java.util.List;
 
 /**
  * 内容管理模块（文章 / 分类 / 标签 / 评论 / 附件）页面控制器。
@@ -215,10 +220,17 @@ public class ContentPageController {
 
     /**
      * 新增分类表单。
+     * <p>
+     * 支持通过 parentId 参数预选父级分类（列表页“新增子分类”入口使用），
+     * 同时向页面写入全部一级分类，供下拉选择父级。
      */
     @RequiresPermission("content:category:add")
     @GetMapping("/content/categories/new")
-    public String newCategoryForm() {
+    public String newCategoryForm(@RequestParam(value = "parentId", required = false) Long parentId,
+                                  Model model) {
+        model.addAttribute("parentOptions", listTopCategories());
+        model.addAttribute("preselectParentId",
+                parentId == null ? Constants.ROOT_PARENT_ID : parentId);
         return "content/category-form";
     }
 
@@ -229,7 +241,21 @@ public class ContentPageController {
     @GetMapping("/content/categories/{id}/edit")
     public String editCategoryForm(@PathVariable("id") Long id, Model model) {
         model.addAttribute("categoryDetail", categoryService.getById(id));
+        model.addAttribute("parentOptions", listTopCategories());
         return "content/category-form";
+    }
+
+    /**
+     * 查询全部一级分类（parentId=0），按排序号与 ID 升序，作为父级下拉选项。
+     *
+     * @return 一级分类列表
+     */
+    private List<Category> listTopCategories() {
+        LambdaQueryWrapper<Category> wrapper = new LambdaQueryWrapper<>();
+        wrapper.eq(Category::getParentId, Constants.ROOT_PARENT_ID)
+                .orderByAsc(Category::getSortNo)
+                .orderByAsc(Category::getId);
+        return categoryService.list(wrapper);
     }
 
     /**
